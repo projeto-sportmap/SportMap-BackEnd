@@ -18,8 +18,12 @@ export const createPublicacao = async (req: Request, res: Response) => {
 };
 
 export const getAllPublicacoes = async (req: Request, res: Response) => {
-  const { usuarioId, esporteId } = req.query as { usuarioId?: string; esporteId?: string };
-  const lista = await PublicacoesService.getAllPublicacoes({ usuarioId, esporteId });
+  const { usuarioId, esporteId, comunidadeId } = req.query as {
+    usuarioId?: string;
+    esporteId?: string;
+    comunidadeId?: string;
+  };
+  const lista = await PublicacoesService.getAllPublicacoes({ usuarioId, esporteId, comunidadeId });
   res.json(lista.map(PublicacoesService.toPublicPublicacao));
 };
 

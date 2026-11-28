@@ -5,12 +5,16 @@ import { HttpError } from '../lib/http-error.js';
 export interface CreatePublicacaoInput {
   usuarioId: string; // vem como string (bigint)
   esporteId?: number | null;
+  comunidadeId?: string | null; // <- novo (bigint como string)
   conteudo?: string | null;
   latitude?: number | null;
   longitude?: number | null;
 }
 
-export type UpdatePublicacaoInput = Partial<Omit<CreatePublicacaoInput, 'usuarioId'>>;
+// comunidadeId não pode ser alterado depois de criada a publicação
+export type UpdatePublicacaoInput = Partial<
+  Omit<CreatePublicacaoInput, 'usuarioId' | 'comunidadeId'>
+>;
 type PublicacaoRow = Awaited<ReturnType<typeof db.orm.public.Publicacoes.create>>;
 type PublicacaoChanges = Partial<Omit<PublicacaoRow, 'id' | 'usuarioId' | 'createdAt'>>;
 type PublicacaoWithUsuario = PublicacaoRow & {
@@ -31,6 +35,7 @@ export const toPublicPublicacao = (p: PublicacaoWithUsuario) => ({
   id: String(p.id),
   usuarioId: String(p.usuarioId),
   esporteId: p.esporteId,
+  comunidadeId: p.comunidadeId == null ? null : String(p.comunidadeId), // <- novo
   conteudo: p.conteudo,
   latitude: num(p.latitude),
   longitude: num(p.longitude),
@@ -55,14 +60,30 @@ async function garantirEsporte(esporteId: number) {
   if (!esporte) throw new HttpError(404, 'Esporte não encontrado.');
 }
 
+// a comunidade precisa existir e o usuário precisa participar dela
+async function garantirParticipanteDaComunidade(comunidadeId: bigint, usuarioId: bigint) {
+  const comunidade = await db.orm.public.Comunidades.first({ id: comunidadeId });
+  if (!comunidade) throw new HttpError(404, 'Comunidade não encontrada.');
+
+  const participante = await db.orm.public.ComunidadeParticipantes.first({
+    comunidadeId,
+    usuarioId,
+  });
+  if (!participante) throw new HttpError(403, 'Você não participa desta comunidade.');
+}
+
 export async function createPublicacao(data: CreatePublicacaoInput) {
   const usuarioId = BigInt(data.usuarioId);
   await garantirUsuario(usuarioId);
   if (data.esporteId != null) await garantirEsporte(data.esporteId);
 
+  const comunidadeId = data.comunidadeId != null ? BigInt(data.comunidadeId) : null;
+  if (comunidadeId != null) await garantirParticipanteDaComunidade(comunidadeId, usuarioId);
+
   return db.orm.public.Publicacoes.create({
     usuarioId,
     esporteId: data.esporteId ?? null,
+    comunidadeId, // <- era o que faltava gravar
     conteudo: data.conteudo ?? null,
     latitude: (data.latitude ?? null) as unknown as PublicacaoRow['latitude'],
     longitude: (data.longitude ?? null) as unknown as PublicacaoRow['longitude'],
@@ -70,7 +91,9 @@ export async function createPublicacao(data: CreatePublicacaoInput) {
 }
 
 // Filtros opcionais; mais recentes primeiro
-export async function getAllPublicacoes(filtros: { usuarioId?: string; esporteId?: string } = {}) {
+export async function getAllPublicacoes(
+  filtros: { usuarioId?: string; esporteId?: string; comunidadeId?: string } = {},
+) {
   let lista = await db.orm.public.Publicacoes
     .include('usuario', (usuario) =>
       usuario.select('id', 'nome', 'sobrenome', 'username', 'fotoPerfilUrl'),
@@ -78,6 +101,9 @@ export async function getAllPublicacoes(filtros: { usuarioId?: string; esporteId
     .all();
   if (filtros.usuarioId) lista = lista.filter((p) => String(p.usuarioId) === filtros.usuarioId);
   if (filtros.esporteId) lista = lista.filter((p) => String(p.esporteId) === filtros.esporteId);
+  if (filtros.comunidadeId) {
+    lista = lista.filter((p) => String(p.comunidadeId) === filtros.comunidadeId);
+  }
   return lista.sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt));
 }
 

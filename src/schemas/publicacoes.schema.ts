@@ -11,6 +11,16 @@ const esporteIdBody = z
   .min(1, 'esporteId inválido.')
   .max(2147483647, 'esporteId inválido.');
 
+// comunidades.id é BigInt: aceita string numérica ou número e normaliza para string
+const comunidadeIdBody = z
+  .union([
+    z.string().refine((v) => /^\d+$/.test(v) && Number(v) >= 1, {
+      message: 'comunidadeId inválido.',
+    }),
+    z.number().int('comunidadeId deve ser inteiro.').min(1, 'comunidadeId inválido.'),
+  ])
+  .transform((v) => String(v));
+
 const conteudo = z
   .string()
   .trim()
@@ -29,6 +39,7 @@ export const createPublicacaoSchema = z.object({
   body: z
     .object({
       esporteId: esporteIdBody.nullish(),
+      comunidadeId: comunidadeIdBody.nullish(), // <- novo
       conteudo: conteudo.nullish(),
       latitude: latitude.nullish(),
       longitude: longitude.nullish(),
@@ -57,5 +68,6 @@ export const listPublicacoesSchema = z.object({
   query: z.object({
     usuarioId: idNumerico('usuarioId').optional(),
     esporteId: idNumerico('esporteId').optional(),
+    comunidadeId: idNumerico('comunidadeId').optional(), // <- novo
   }),
 });
