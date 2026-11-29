@@ -3,6 +3,8 @@ import type { ErrorRequestHandler } from 'express';
 import { HttpError } from '../lib/http-error.js';
 import { logger } from '../config/logger.js';
 
+
+
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
   req,
@@ -63,6 +65,8 @@ export const errorHandler: ErrorRequestHandler = (
     path: req.path,
   });
 
+  console.error('ERRO:', error);
+  
   res.status(500).json({
     error: 'Erro interno do servidor.',
   });

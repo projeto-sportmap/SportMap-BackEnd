@@ -42,7 +42,8 @@ async function garantirNomeUnico(criadorId: number, nome: string, idAtual?: numb
     nome: nome as ComunidadeRow['nome'],
   });
 
-  if (existente && existente.id !== (idAtual === undefined ? undefined : toBigInt(idAtual))) {
+  // Compara como texto: o id pode vir como bigint, number ou string
+  if (existente && (idAtual === undefined || String(existente.id) !== String(idAtual))) {
     throw new HttpError(409, 'Você já possui uma comunidade com esse nome.');
   }
 }
@@ -61,7 +62,7 @@ export async function getComunidadeDetalhe(id: number, usuarioId: number) {
     .where({ comunidadeId: toBigInt(id) })
     .all();
 
-  const meu = participantes.find((p) => p.usuarioId === toBigInt(usuarioId));
+  const meu = participantes.find((p) => String(p.usuarioId) === String(usuarioId));
 
   const esporte = comunidade.esporteId
     ? await db.orm.public.Esportes.first({ id: comunidade.esporteId })
@@ -100,7 +101,7 @@ export async function getPublicacoesDaComunidade(id: number) {
 async function assertCriador(id: number, usuarioId: number) {
   const comunidade = await getComunidadeById(id);
 
-  if (comunidade.criadorId !== toBigInt(usuarioId)) {
+  if (String(comunidade.criadorId) !== String(usuarioId)) {
     throw new HttpError(403, 'Apenas o criador pode alterar esta comunidade.');
   }
 
@@ -148,12 +149,20 @@ export async function updateComunidade(id: number, usuarioId: number, data: Upda
 
   if (data.esporteId !== undefined || data.esporteNome !== undefined) {
     const esporteId = await resolverEsporteId(data.esporteId, data.esporteNome);
-    changes.esporteId = esporteId as ComunidadeRow['esporteId'];
+
+    // Esporte informado mas inexistente: avisa em vez de apagar o atual
+    if (esporteId === null && data.esporteNome) {
+      throw new HttpError(400, `Esporte "${data.esporteNome}" não encontrado.`);
+    }
+
+    if (esporteId !== null) {
+      changes.esporteId = esporteId as ComunidadeRow['esporteId'];
+    }
   }
 
   if (Object.keys(changes).length === 0) throw new HttpError(400, 'Informe pelo menos um campo.');
 
-  changes.updatedAt = new Date() as ComunidadeRow['updatedAt'];
+  // updatedAt é Temporal e o ORM o atualiza sozinho: não grave new Date() aqui.
 
   const comunidade = await db.orm.public.Comunidades.where({ id: toBigInt(id) }).update(changes);
   if (!comunidade) throw new HttpError(404, 'Comunidade não encontrada.');
@@ -163,6 +172,10 @@ export async function updateComunidade(id: number, usuarioId: number, data: Upda
 
 export async function deleteComunidade(id: number, usuarioId: number) {
   await assertCriador(id, usuarioId);
+
+  // Apaga os registros ligados antes, senão a chave estrangeira recusa a exclusão
+  await db.orm.public.ComunidadeParticipantes.where({ comunidadeId: toBigInt(id) }).delete();
+
   await db.orm.public.Comunidades.where({ id: toBigInt(id) }).delete();
 }
 
@@ -186,7 +199,7 @@ export async function participarComunidade(comunidadeId: number, usuarioId: numb
 export async function sairComunidade(comunidadeId: number, usuarioId: number) {
   const comunidade = await getComunidadeById(comunidadeId);
 
-  if (comunidade.criadorId === toBigInt(usuarioId)) {
+  if (String(comunidade.criadorId) === String(usuarioId)) {
     throw new HttpError(400, 'O criador não pode sair da própria comunidade.');
   }
 
