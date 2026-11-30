@@ -102,7 +102,7 @@ export const createAnuncios = async (req: Request, res: Response) => {
   const body = req.body ?? {};
   const { latitude, longitude } = lerCoordenadas(body);
 
-  const anuncios = await AnunciosService.createAnuncios({
+  const criado = await AnunciosService.createAnuncios({
     usuarioId: readUsuarioLogado(res),
     titulo: readString(body.titulo, 'Título', 150),
     descricao: body.descricao === undefined || body.descricao === null ? null : String(body.descricao),
@@ -114,20 +114,28 @@ export const createAnuncios = async (req: Request, res: Response) => {
     cidade: readOptionalString(body.cidade, 'Cidade', 100) ?? null
   });
 
-  res.status(201).json(AnunciosService.toPublicAnuncios(anuncios));
+  // Busca de novo para devolver também os dados do autor
+  const completo = await AnunciosService.getAnunciosById(criado.id);
+  res.status(201).json(AnunciosService.toPublicAnuncios(completo));
 };
 
+// Listagem pública: só anúncios ativos
 export const getAllAnuncios = async (req: Request, res: Response) => {
-  const { esporteId, cidade, status } = req.query;
+  const { esporteId, cidade } = req.query;
 
   const lista = await AnunciosService.getAllAnuncios({
     esporteId: esporteId === undefined ? undefined : readInt(esporteId, 'esporteId'),
     cidade: cidade === undefined ? undefined : readString(cidade, 'Cidade', 100),
-    status: status === undefined ? undefined : readEnum(status, 'Status', AnunciosService.STATUS),
     limit: readPositiveInt(req.query.limit, 20),
     offset: readPositiveInt(req.query.offset, 0)
   });
 
+  res.json(lista.map(AnunciosService.toPublicAnuncios));
+};
+
+// Anúncios do usuário logado (inclui os vendidos)
+export const getMeusAnuncios = async (_req: Request, res: Response) => {
+  const lista = await AnunciosService.getMeusAnuncios(readUsuarioLogado(res));
   res.json(lista.map(AnunciosService.toPublicAnuncios));
 };
 
@@ -162,12 +170,13 @@ export const updateAnuncios = async (req: Request, res: Response) => {
     changes.longitude = longitude;
   }
 
-  const anuncios = await AnunciosService.updateAnuncios(
-    readBigInt(req.params.id, 'id'),
-    readUsuarioLogado(res),
-    changes
-  );
-  res.json(AnunciosService.toPublicAnuncios(anuncios));
+  const id = readBigInt(req.params.id, 'id');
+  const atualizado = await AnunciosService.updateAnuncios(id, readUsuarioLogado(res), changes);
+
+  // Anúncio removido não é mais encontrado pelo getAnunciosById
+  const resposta =
+    changes.status === 'removido' ? atualizado : await AnunciosService.getAnunciosById(id);
+  res.json(AnunciosService.toPublicAnuncios(resposta));
 };
 
 // Exclusão lógica (status = 'removido'), só pelo dono do anúncio.

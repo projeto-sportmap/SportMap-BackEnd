@@ -70,6 +70,22 @@ export async function getAllAnuncioMidias(limit = 20, offset = 0, anuncioId?: bi
   return resultado;
 }
 
+// Upload da foto: só o dono do anúncio pode anexar, e a posição é a próxima livre.
+export async function uploadAnuncioMidia(anuncioId: bigint, usuarioId: bigint, url: string) {
+  const anuncio = await db.orm.public.Anuncios.first({ id: anuncioId });
+  if (!anuncio || String(anuncio.status) === 'removido') {
+    throw new HttpError(404, 'Anúncio não encontrado.');
+  }
+  if (anuncio.usuarioId !== usuarioId) {
+    throw new HttpError(403, 'Você só pode enviar foto para o seu próprio anúncio.');
+  }
+
+  const existentes = await getAllAnuncioMidias(100, 0, anuncioId);
+  const ordem = existentes.length === 0 ? 0 : Math.max(...existentes.map((m) => Number(m.ordem))) + 1;
+
+  return createAnuncioMidias({ anuncioId, url, ordem });
+}
+
 export async function getAnuncioMidiasById(id: bigint) {
   const midias = await db.orm.public.AnuncioMidias.first({ id });
   if (!midias) throw new HttpError(404, 'Mídia não encontrada.');
