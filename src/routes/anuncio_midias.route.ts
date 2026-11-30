@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import * as AnuncioMidiasController from '../controllers/anuncio_midias.controller.js';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
+import { uploadFoto } from '../middlewares/upload.js';
 
 const router = Router();
 
@@ -55,6 +57,45 @@ const router = Router();
  *           description: Nova posição da mídia. Não pode repetir dentro do mesmo anúncio.
  *           example: 1
  */
+
+/**
+ * @swagger
+ * /anuncio-midias/upload:
+ *   post:
+ *     summary: Enviar a foto de um anúncio
+ *     tags: [Anúncio Mídias]
+ *     description: Somente o dono do anúncio pode enviar a foto. Aceita multipart com os campos anuncioId e foto (JPG, PNG ou WEBP de até 2 MB).
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - anuncioId
+ *               - foto
+ *             properties:
+ *               anuncioId:
+ *                 type: integer
+ *                 minimum: 1
+ *               foto:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       201:
+ *         description: Foto enviada com sucesso
+ *       400:
+ *         description: Dados inválidos ou arquivo ausente
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: O anúncio pertence a outro usuário
+ *       404:
+ *         description: Anúncio não encontrado
+ */
+router.post('/anuncio-midias/upload', authMiddleware, uploadFoto, AnuncioMidiasController.uploadAnuncioMidia);
 
 /**
  * @swagger
