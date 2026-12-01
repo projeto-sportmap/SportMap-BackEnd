@@ -17,7 +17,7 @@ type TokenRecuperacao = {
   jti: string;
 };
 
-const VALIDADE = '5m';
+const VALIDADE = '15m';
 const ERRO_CODIGO = 'Código inválido ou expirado.';
 
 const INTERVALO_REENVIO = 60 * 1000;
@@ -74,7 +74,9 @@ async function buscarPorEmail(email: string) {
 async function emitirCodigo(email: string) {
   const usuario = await buscarPorEmail(email);
 
-  const codigo = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  const codigo = String(
+    crypto.randomInt(0, 1_000_000)
+  ).padStart(6, '0');
 
   let sub = '0';
   let impressao = 'sem-conta';
@@ -82,12 +84,26 @@ async function emitirCodigo(email: string) {
   if (usuario && usuario.senhaHash) {
     sub = String(usuario.id);
 
-    // Não espera o envio, para a resposta ter o mesmo tempo nos dois casos.
+    // IMPORTANTE:
+    // A prova deve usar a impressão da senha atual,
+    // igual à que será usada durante a validação.
+    impressao = impressaoDaSenha(
+      String(usuario.senhaHash)
+    );
+
+    // Envia o código por e-mail.
     try {
       await enviarCodigoRecuperacao(email, codigo);
     } catch (error) {
-      console.error("Recovery email delivery failed:", error);
-      throw new HttpError(503, "Não foi possível enviar o código agora. Tente novamente mais tarde.");
+      console.error(
+        'Recovery email delivery failed:',
+        error
+      );
+
+      throw new HttpError(
+        503,
+        'Não foi possível enviar o código agora. Tente novamente mais tarde.'
+      );
     }
   }
 
@@ -116,7 +132,9 @@ async function emitirCodigo(email: string) {
  * Controla o intervalo entre todas as solicitações.
  * Vale tanto para o primeiro código quanto para os reenvios.
  */
-async function solicitarCodigoComIntervalo(email: string) {
+async function solicitarCodigoComIntervalo(
+  email: string
+) {
   const emailNormalizado = email.trim().toLowerCase();
 
   const agora = Date.now();
@@ -140,14 +158,15 @@ async function solicitarCodigoComIntervalo(email: string) {
   }
 
   // Reserva o intervalo antes da operação assíncrona.
-  // Isso evita que duas solicitações simultâneas passem pela verificação.
   ultimosReenvios.set(emailNormalizado, agora);
 
   try {
     return await emitirCodigo(emailNormalizado);
   } catch (error) {
-    // Se a emissão falhar, libera o intervalo para uma nova tentativa.
-    if (ultimosReenvios.get(emailNormalizado) === agora) {
+    // Se a emissão falhar, libera o intervalo.
+    if (
+      ultimosReenvios.get(emailNormalizado) === agora
+    ) {
       ultimosReenvios.delete(emailNormalizado);
     }
 
@@ -159,7 +178,9 @@ async function solicitarCodigoComIntervalo(email: string) {
  * PASSO 1:
  * Solicita o primeiro código de recuperação.
  */
-export async function solicitarRecuperacao(email: string) {
+export async function solicitarRecuperacao(
+  email: string
+) {
   return solicitarCodigoComIntervalo(email);
 }
 
@@ -168,7 +189,9 @@ export async function solicitarRecuperacao(email: string) {
  * Reenvia o código de recuperação.
  * Permite uma solicitação a cada 60 segundos.
  */
-export async function reenviarCodigo(email: string) {
+export async function reenviarCodigo(
+  email: string
+) {
   return solicitarCodigoComIntervalo(email);
 }
 
@@ -188,6 +211,7 @@ export async function redefinirSenha(input: {
 
   let payload: TokenRecuperacao;
 
+  // Verifica a validade do token.
   try {
     payload = jwt.verify(
       input.token,
@@ -198,7 +222,9 @@ export async function redefinirSenha(input: {
   }
 
   // Verifica se o token é o último emitido.
-  const tokenAtivo = tokensAtivos.get(emailNormalizado);
+  const tokenAtivo = tokensAtivos.get(
+    emailNormalizado
+  );
 
   if (
     !payload.jti ||
@@ -208,7 +234,10 @@ export async function redefinirSenha(input: {
     throw new HttpError(400, ERRO_CODIGO);
   }
 
-  const usuario = await buscarPorEmail(emailNormalizado);
+  // Busca o usuário.
+  const usuario = await buscarPorEmail(
+    emailNormalizado
+  );
 
   if (
     !usuario ||
@@ -218,20 +247,30 @@ export async function redefinirSenha(input: {
     throw new HttpError(400, ERRO_CODIGO);
   }
 
+  // Calcula a prova esperada com a senha atual.
   const esperado = Buffer.from(
     prova(
       payload.sub,
       input.codigo,
-      impressaoDaSenha(String(usuario.senhaHash))
+      impressaoDaSenha(
+        String(usuario.senhaHash)
+      )
     ),
     'hex'
   );
 
-  const recebido = Buffer.from(payload.p, 'hex');
+  const recebido = Buffer.from(
+    payload.p,
+    'hex'
+  );
 
+  // Compara as provas criptográficas.
   if (
     esperado.length !== recebido.length ||
-    !crypto.timingSafeEqual(esperado, recebido)
+    !crypto.timingSafeEqual(
+      esperado,
+      recebido
+    )
   ) {
     throw new HttpError(400, ERRO_CODIGO);
   }
