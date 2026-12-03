@@ -320,6 +320,17 @@ export const getUsuarioById = async (
   );
 };
 
+export const getPublicPerfil = async (
+  req: Request,
+  res: Response,
+) => {
+  res.json(
+    UsuariosService.toPublicPerfil(
+      await UsuariosService.getUsuarioById(readId(req)),
+    ),
+  );
+};
+
 export const updateUsuario = async (
   req: Request,
   res: Response,

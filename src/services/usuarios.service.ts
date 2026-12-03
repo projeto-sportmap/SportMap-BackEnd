@@ -42,6 +42,17 @@ export const toPublicUsuario = (u: UsuarioRow) => ({
   createdAt: u.createdAt,
 });
 
+export const toPublicPerfil = (u: UsuarioRow) => ({
+  id: String(u.id),
+  nome: u.nome,
+  sobrenome: u.sobrenome,
+  username: u.username,
+  fotoPerfilUrl: u.fotoPerfilUrl ?? (u.fotoPerfilData ? `/usuarios/${u.id}/imagem/perfil` : null),
+  fotoCapaUrl: u.fotoCapaUrl ?? (u.fotoCapaData ? `/usuarios/${u.id}/imagem/capa` : null),
+  cidade: u.cidade,
+  bio: u.bio,
+});
+
 async function garantirUnicos(data: { email?: string; username?: string }, idAtual?: number) {
   if (data.email !== undefined) {
     const existente = await db.orm.public.Usuarios.first({ email: data.email as UsuarioRow['email'] });
