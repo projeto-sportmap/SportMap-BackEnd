@@ -328,6 +328,36 @@ router.get(
 
 /**
  * @swagger
+ * /usuarios/{id}/perfil:
+ *   get:
+ *     summary: Consultar dados públicos de um perfil
+ *     tags: [Usuários]
+ *     description: Requer autenticação. Retorna informações públicas do perfil, sem e-mail ou coordenadas.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Perfil público encontrado
+ *       401:
+ *         description: Não autenticado
+ *       404:
+ *         description: Usuário não encontrado
+ */
+router.get(
+  '/usuarios/:id/perfil',
+  authMiddleware,
+  validate(usuarioIdSchema),
+  UsuariosController.getPublicPerfil,
+);
+
+/**
+ * @swagger
  * /usuarios/{id}:
  *   get:
  *     summary: Consultar usuário por ID
