@@ -127,7 +127,7 @@ const router = Router();
  *   post:
  *     summary: Criar um anúncio
  *     tags: [Anúncios]
- *     description: O dono do anúncio é o usuário autenticado. O anúncio é criado com o status "ativo".
+ *     description: O dono do anúncio é o usuário autenticado. O anúncio é criado com o status ativo e a resposta já inclui os dados do autor (usuario).
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -152,18 +152,10 @@ router.post('/anuncios', authMiddleware, AnunciosController.createAnuncios);
  * @swagger
  * /anuncios:
  *   get:
- *     summary: Listar todos os anúncios
+ *     summary: Listar os anúncios ativos
  *     tags: [Anúncios]
- *     description: Se o status não for informado, retorna apenas os anúncios com status "ativo".
+ *     description: Retorna apenas anúncios com status ativo, do mais recente para o mais antigo, incluindo usuario.id, usuario.nome, usuario.username e usuario.fotoPerfilUrl. Para listar os próprios anúncios (inclusive vendidos), use GET /anuncios/meus.
  *     parameters:
- *       - in: query
- *         name: status
- *         required: false
- *         schema:
- *           type: string
- *           enum: [ativo, pausado, vendido, removido]
- *           default: ativo
- *         description: Filtrar pelo status do anúncio
  *       - in: query
  *         name: esporteId
  *         required: false
@@ -205,11 +197,28 @@ router.get('/anuncios', AnunciosController.getAllAnuncios);
 
 /**
  * @swagger
+ * /anuncios/meus:
+ *   get:
+ *     summary: Listar os anúncios do usuário logado
+ *     tags: [Anúncios]
+ *     description: Retorna os anúncios do usuário autenticado com status ativo, pausado ou vendido (nunca os removidos). Deve ser declarada antes da rota de busca por ID.
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de anúncios do usuário
+ *       401:
+ *         description: Não autenticado
+ */
+router.get('/anuncios/meus', authMiddleware, AnunciosController.getMeusAnuncios);
+
+/**
+ * @swagger
  * /anuncios/{id}:
  *   get:
  *     summary: Buscar anúncio por ID
  *     tags: [Anúncios]
- *     description: Anúncios removidos retornam 404.
+ *     description: Anúncios removidos retornam 404. A resposta inclui os dados do autor (usuario).
  *     parameters:
  *       - in: path
  *         name: id
@@ -235,7 +244,7 @@ router.get('/anuncios/:id', AnunciosController.getAnunciosById);
  *   put:
  *     summary: Atualizar um anúncio
  *     tags: [Anúncios]
- *     description: Somente o dono do anúncio pode alterá-lo.
+ *     description: Somente o dono do anúncio pode alterá-lo. Para marcar como vendido, envie o campo status com o valor vendido.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -273,7 +282,7 @@ router.put('/anuncios/:id', authMiddleware, AnunciosController.updateAnuncios);
  *   delete:
  *     summary: Remover um anúncio
  *     tags: [Anúncios]
- *     description: Exclusão lógica (o status vira "removido"), que preserva favoritos, mídias e avaliações. Somente o dono pode remover.
+ *     description: Exclusão lógica (o status vira removido), que preserva favoritos, mídias e avaliações. Somente o dono pode remover.
  *     security:
  *       - bearerAuth: []
  *     parameters:

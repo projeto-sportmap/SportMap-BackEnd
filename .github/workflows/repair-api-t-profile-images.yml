@@ -1,0 +1,190 @@
+name: Repair api-t missing login columns
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Inspect schema or restore the reviewed missing login columns
+        required: true
+        default: inspect
+        type: choice
+        options:
+          - inspect
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repair-api-t-profile-images
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_8A1B0CC2F1FB49EE9AAA0E06025C5497 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_EB7B38705FB24AE9B73C787946C834EA }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_A12B8278B3C240F38CCFC4A195C09449 }}
+      - name: Run the reviewed repair inside Azure without exporting database credentials
+        shell: python
+        env:
+          REPAIR_MODE: ${{ inputs.mode }}
+        run: |
+          import base64, hashlib, json, os, pathlib, re, subprocess, time, urllib.request, urllib.error
+
+          mode = os.environ['REPAIR_MODE']
+          if mode not in ['inspect', 'apply']:
+              raise RuntimeError('Invalid mode')
+          def az(*args):
+              result = subprocess.run(['az', *args, '--only-show-errors', '-o', 'json'], capture_output=True, text=True, timeout=60)
+              if result.returncode:
+                  raise RuntimeError('Azure operation failed')
+              return json.loads(result.stdout)
+          apps = az('webapp', 'list', '--query', "[?name=='api-t']")
+          if len(apps) != 1:
+              raise RuntimeError('Expected exactly one api-t application')
+          app = apps[0]
+          scm = next(host for host in app['enabledHostNames'] if '.scm.' in host)
+          token = az('account', 'get-access-token', '--resource', 'https://management.azure.com/')['accessToken']
+
+          # This code executes in Azure. DATABASE_URL never leaves that environment.
+          # Pin the reviewed recovery migration. Only this SQL can run.
+          repair_sql = pathlib.Path('scripts/manual-migrations/20261127_repair_login_columns.sql').read_text().replace('\r\n', '\n')
+          repair_hash = '0260c34f6703d110a198d811fb570236c63ef980270a5f448ed1e8c1efead598'
+          if hashlib.sha256(repair_sql.encode()).hexdigest() != repair_hash:
+              raise RuntimeError('Reviewed repair checksum mismatch')
+          code = r"""
+          const fs = require('node:fs');
+          const output = '/home/LogFiles/sportmap-profile-images-' + REPAIR_RUN_ID + '.jsonl';
+          fs.mkdirSync('/home/LogFiles', {recursive:true});
+          console.log = record => fs.appendFileSync(output, record + '\n');
+          (async () => {
+            let pool, client;
+            let transaction = false;
+            let phase = 'connect';
+            try {
+              const { Pool } = require('pg');
+              const connectionString = process.env.DATABASE_URL || process.env.APPSETTING_DATABASE_URL;
+              if (!connectionString) { console.log(JSON.stringify({diagnostic:'profileImages',status:'missing_database_env'})); process.exitCode=1; return; }
+              pool = new Pool({connectionString,connectionTimeoutMillis:10000,statement_timeout:15000});
+              client = await pool.connect();
+              const schemaColumns = (await client.query("SELECT column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='usuarios' ORDER BY column_name")).rows;
+              console.log(JSON.stringify({diagnostic:'profileImages',phase:'userSchema',columns:schemaColumns}));
+              const inspect = async () => (await client.query("SELECT column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='usuarios' AND column_name IN ('foto_perfil_data','foto_capa_data') ORDER BY column_name")).rows;
+              const before = await inspect();
+              console.log(JSON.stringify({diagnostic:'profileImages',phase:'before',columns:before}));
+              if (before.some(column => column.data_type !== 'text' || column.is_nullable !== 'YES')) {
+                console.log(JSON.stringify({diagnostic:'profileImages',status:'unexpected_column_definition'})); process.exitCode=1; return;
+              }
+              if (REPAIR_MODE === 'apply') {
+                phase = 'migration';
+                const repairSql = Buffer.from(REPAIR_SQL_BASE64, 'base64').toString('utf8');
+                const checksum = require('node:crypto').createHash('sha256').update(repairSql).digest('hex');
+                if (checksum !== '0260c34f6703d110a198d811fb570236c63ef980270a5f448ed1e8c1efead598') throw new Error('Reviewed migration checksum mismatch');
+                await client.query('BEGIN'); transaction = true;
+                await client.query("SET LOCAL lock_timeout = '5s'");
+                await client.query("SET LOCAL statement_timeout = '15s'");
+                await client.query('LOCK TABLE public.usuarios IN ACCESS EXCLUSIVE MODE');
+                await client.query(repairSql);
+                phase = 'verify';
+                const after = await inspect();
+                if (after.length !== 2 || after.some(column => column.data_type !== 'text' || column.is_nullable !== 'YES')) throw new Error('Postcondition failed');
+                // Exercise the same columns as the login query without reading a user.
+                await client.query('SELECT id,nome,sobrenome,username,email,senha_hash,foto_perfil_url,cidade,latitude,longitude,bio,created_at,updated_at,role,tipo_usuario_id,foto_perfil_data,foto_capa_data FROM public.usuarios WHERE email=$1 LIMIT 1', ['diagnostico-login@example.invalid']);
+                await client.query('COMMIT'); transaction = false;
+                console.log(JSON.stringify({diagnostic:'profileImages',phase:'after',columns:after,status:'columns_repaired'}));
+                phase = 'schemaVerification';
+                const {spawnSync} = require('node:child_process');
+                const cli = '/home/site/wwwroot/node_modules/prisma/dist/prisma.js';
+                const cliEnv = {...process.env, DATABASE_URL:connectionString, DIRECT_URL:connectionString};
+                const verify = spawnSync(process.execPath, [cli,'db','verify','--schema-only','--json'], {cwd:'/home/site/wwwroot',env:cliEnv,encoding:'utf8',timeout:90000});
+                console.log(JSON.stringify({diagnostic:'profileImages',phase:'schemaVerification',exitCode:verify.status}));
+                if (verify.status === 0) {
+                  phase = 'signMarker';
+                  const sign = spawnSync(process.execPath, [cli,'db','sign','--no-advance-ref','--json'], {cwd:'/home/site/wwwroot',env:cliEnv,encoding:'utf8',timeout:90000});
+                  console.log(JSON.stringify({diagnostic:'profileImages',phase:'signMarker',exitCode:sign.status}));
+                } else {
+                  // Do not stamp a contract marker over unrelated schema drift.
+                  console.log(JSON.stringify({diagnostic:'profileImages',phase:'schemaVerification',status:'marker_unchanged_pending_schema_reconciliation'}));
+                }
+                console.log(JSON.stringify({diagnostic:'profileImages',status:'applied'}));
+              } else {
+                console.log(JSON.stringify({diagnostic:'profileImages',status:'inspected'}));
+              }
+            } catch (error) {
+              console.log(JSON.stringify({diagnostic:'profileImages',status:'error',phase,name:error.name,code:error.code,message:phase==='verify'?error.message:undefined}));
+              process.exitCode=1;
+            } finally {
+              if (client) { if (transaction) await client.query('ROLLBACK'); client.release(); }
+              if (pool) await pool.end();
+              fs.appendFileSync(output, JSON.stringify({diagnostic:'profileImages',phase:'complete',exitCode:process.exitCode || 0}) + '\n');
+            }
+          })();
+          """
+          run_id = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          if not re.fullmatch(r'[0-9]+-[0-9]+', run_id):
+              raise RuntimeError('Invalid run identifier')
+          code = 'const REPAIR_MODE = ' + json.dumps(mode) + '; const REPAIR_RUN_ID = ' + json.dumps(run_id) + '; const REPAIR_SQL_BASE64 = ' + json.dumps(base64.b64encode(repair_sql.encode()).decode()) + ';\n' + code
+          script_path = '/home/site/wwwroot/.sportmap-profile-images-' + run_id + '.cjs'
+          upload = urllib.request.Request('https://' + scm + '/api/vfs/site/wwwroot/.sportmap-profile-images-' + run_id + '.cjs', data=code.encode(), method='PUT', headers={'Authorization': 'Bearer ' + token, 'If-Match': '*', 'Content-Type': 'application/javascript'})
+          with urllib.request.urlopen(upload, timeout=30) as response:
+              if response.status not in [200, 201, 204]:
+                  raise RuntimeError('Unable to prepare the reviewed Azure-side script')
+          instances = az('webapp', 'list-instances', '-g', app['resourceGroup'], '-n', 'api-t')
+          instance = instances[0]['name']
+          # Kudu and the main app have different dependencies. Execute in the
+          # main app, then independently check its unique completion record.
+          submission = subprocess.run(['az','webapp','exec','-g',app['resourceGroup'],'-n','api-t','--mode','execute','--command','node ' + script_path,'--working-directory','/home/site/wwwroot','--instance',instance,'--only-show-errors'], capture_output=True, text=True, timeout=60)
+          if submission.returncode:
+              print(json.dumps({'diagnostic':'executeSubmission','exitCode':submission.returncode,'error':submission.stderr[:600]}))
+              raise RuntimeError('Unable to submit the Azure-side command')
+          result = {'Output': ''}
+          completed = False
+          for attempt in range(75):
+              request = urllib.request.Request('https://' + scm + '/api/vfs/LogFiles/sportmap-profile-images-' + run_id + '.jsonl', headers={'Authorization': 'Bearer ' + token})
+              try:
+                  with urllib.request.urlopen(request, timeout=15) as response:
+                      result['Output'] = response.read(65536).decode()
+                  if any(json.loads(line).get('phase') == 'complete' for line in result['Output'].splitlines() if line.strip()):
+                      completed = True
+                      break
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+              time.sleep(2)
+          observed = []
+          for line in (result.get('Output') or '').splitlines():
+              try:
+                  record = json.loads(line)
+              except ValueError:
+                  continue
+              if record.get('diagnostic') == 'profileImages':
+                  observed.append(record)
+                  print(json.dumps(record))
+          expected = 'applied' if mode == 'apply' else 'inspected'
+          if not completed or not any(record.get('status') == expected for record in observed) or not any(record.get('phase') == 'complete' and record.get('exitCode') == 0 for record in observed):
+              print(json.dumps({'diagnostic': 'commandResult', 'completed': completed}))
+              raise RuntimeError('Azure database operation failed; no secret output was exported')
+
+          if mode == 'apply':
+              base = 'https://' + app['defaultHostName']
+              for path, body, expected in [('/health', None, 200), ('/login', {'email': 'diagnostico-login@example.invalid', 'senha': 'diagnostico-sem-conta'}, 401)]:
+                  request = urllib.request.Request(base + path, data=json.dumps(body).encode() if body else None, headers={'Content-Type': 'application/json', 'Origin': 'https://front-end.brayanrodrigues713.workers.dev'})
+                  try:
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          status = response.status
+                  except urllib.error.HTTPError as error:
+                      status = error.code
+                  print(json.dumps({'diagnostic': 'smokeTest', 'path': path, 'status': status, 'expected': expected}))
+                  if status != expected:
+                      raise RuntimeError('Production smoke test failed')

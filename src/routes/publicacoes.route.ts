@@ -189,7 +189,7 @@ router.get('/publicacoes/:id', validate(publicacaoIdSchema), PublicacoesControll
  *       404:
  *         description: Publicação ou esporte não encontrado
  */
-router.put('/publicacoes/:id', validate(updatePublicacaoSchema), PublicacoesController.updatePublicacao);
+router.put('/publicacoes/:id', authMiddleware, validate(updatePublicacaoSchema), PublicacoesController.updatePublicacao);
 
 /**
  * @swagger
@@ -212,6 +212,6 @@ router.put('/publicacoes/:id', validate(updatePublicacaoSchema), PublicacoesCont
  *       404:
  *         description: Publicação não encontrada
  */
-router.delete('/publicacoes/:id', validate(publicacaoIdSchema), PublicacoesController.deletePublicacao);
+router.delete('/publicacoes/:id', authMiddleware, validate(publicacaoIdSchema), PublicacoesController.deletePublicacao);
 
 export default router;

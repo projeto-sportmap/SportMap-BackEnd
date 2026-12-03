@@ -487,6 +487,7 @@ export type FieldOutputTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly senhaHash: CodecTypes['pg/text@1']['output'];
       readonly fotoPerfilUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly cidade: CodecTypes['pg/text@1']['output'] | null;
       readonly latitude: Numeric<9, 6> | null;
       readonly longitude: Numeric<9, 6> | null;
@@ -749,6 +750,7 @@ export type FieldInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly senhaHash: CodecTypes['pg/text@1']['input'];
       readonly fotoPerfilUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly fotoCapaUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly cidade: CodecTypes['pg/text@1']['input'] | null;
       readonly latitude: CodecTypes['pg/numeric@1']['input'] | null;
       readonly longitude: CodecTypes['pg/numeric@1']['input'] | null;
@@ -1323,6 +1325,7 @@ export namespace Models {
     email: CodecTypes['pg/text@1']['output'];
     senhaHash: CodecTypes['pg/text@1']['output'];
     fotoPerfilUrl: CodecTypes['pg/text@1']['output'] | null;
+    fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
     cidade: CodecTypes['pg/text@1']['output'] | null;
     latitude: Numeric<9, 6> | null;
     longitude: Numeric<9, 6> | null;
@@ -3049,6 +3052,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly comunidade_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
                 };
               };
               primaryKey: {
@@ -6907,6 +6915,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly fotoCapaUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly cidade: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -7277,6 +7289,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly senhaHash: { readonly column: 'senha_hash' };
                 readonly fotoPerfilUrl: { readonly column: 'foto_perfil_url' };
+                readonly fotoCapaUrl: { readonly column: 'foto_capa_url' };
                 readonly cidade: { readonly column: 'cidade' };
                 readonly latitude: { readonly column: 'latitude' };
                 readonly longitude: { readonly column: 'longitude' };

@@ -10,6 +10,7 @@ export interface CreateUsuarioInput {
   email: string;
   senha: string; // texto puro que chega na API; vira senhaHash no banco
   fotoPerfilUrl?: string | null;
+  fotoCapaUrl?: string | null;
   fotoPerfilData?: string | null;
   fotoCapaData?: string | null;
   cidade?: string | null;
@@ -32,8 +33,8 @@ export const toPublicUsuario = (u: UsuarioRow) => ({
   sobrenome: u.sobrenome,
   username: u.username,
   email: u.email,
-  fotoPerfilUrl: u.fotoPerfilData ? `/usuarios/${u.id}/imagem/perfil` : u.fotoPerfilUrl,
-  fotoCapaUrl: u.fotoCapaData ? `/usuarios/${u.id}/imagem/capa` : null,
+  fotoPerfilUrl: u.fotoPerfilUrl ?? (u.fotoPerfilData ? `/usuarios/${u.id}/imagem/perfil` : null),
+  fotoCapaUrl: u.fotoCapaUrl ?? (u.fotoCapaData ? `/usuarios/${u.id}/imagem/capa` : null),
   cidade: u.cidade,
   latitude: num(u.latitude),
   longitude: num(u.longitude),
@@ -68,6 +69,7 @@ export async function createUsuario(data: CreateUsuarioInput) {
     email: data.email as UsuarioRow['email'],
     senhaHash: (await bcrypt.hash(data.senha, 10)) as UsuarioRow['senhaHash'],
     fotoPerfilUrl: (data.fotoPerfilUrl ?? null) as UsuarioRow['fotoPerfilUrl'],
+    fotoCapaUrl: (data.fotoCapaUrl ?? null) as UsuarioRow['fotoCapaUrl'],
     cidade: (data.cidade ?? null) as UsuarioRow['cidade'],
     latitude: (data.latitude ?? null) as unknown as UsuarioRow['latitude'],
     longitude: (data.longitude ?? null) as unknown as UsuarioRow['longitude'],
@@ -96,6 +98,7 @@ export async function updateUsuario(id: number, data: UpdateUsuarioInput) {
   if (data.email !== undefined) changes.email = data.email as UsuarioRow['email'];
   if (data.senha !== undefined) changes.senhaHash = (await bcrypt.hash(data.senha, 10)) as UsuarioRow['senhaHash'];
   if (data.fotoPerfilUrl !== undefined) changes.fotoPerfilUrl = data.fotoPerfilUrl as UsuarioRow['fotoPerfilUrl'];
+  if (data.fotoCapaUrl !== undefined) changes.fotoCapaUrl = data.fotoCapaUrl as UsuarioRow['fotoCapaUrl'];
   if (data.fotoPerfilData !== undefined) changes.fotoPerfilData = data.fotoPerfilData as UsuarioRow['fotoPerfilData'];
   if (data.fotoCapaData !== undefined) changes.fotoCapaData = data.fotoCapaData as UsuarioRow['fotoCapaData'];
   if (data.cidade !== undefined) changes.cidade = data.cidade as UsuarioRow['cidade'];

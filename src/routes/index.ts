@@ -19,10 +19,14 @@ import avaliacoesRoutes from './avaliacoes.route.js';
 import compartilhamentosRoutes from './compartilhamentos.route.js';
 import loginRoutes from './auth.route.js';    // auth.route = login - NÃO MUDAR
 import adminRoutes from './admin.route.js';   // junto dos outros imports
+import notificationsRoutes from './notifications.route.js';
+import uploadsRoutes from './uploads.route.js';
  
 const routes = Router();
  
 routes.use(adminRoutes);                        // depois de routes.use(loginRoutes);
+routes.use(notificationsRoutes);
+routes.use(uploadsRoutes);
 routes.use(esportesRoutes);
 routes.use(comentariosRoutes);
 routes.use(seguidoresRoutes);

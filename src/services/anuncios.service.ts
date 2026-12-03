@@ -26,14 +26,22 @@ export type UpdateAnunciosInput = Partial<Omit<CreateAnunciosInput, 'usuarioId'>
 export interface FiltrosAnuncios {
   esporteId?: number;
   cidade?: string;
-  status?: StatusAnuncio;
   limit?: number;
   offset?: number;
 }
 
 type AnunciosRow = Awaited<ReturnType<typeof db.orm.public.Anuncios.create>>;
+type AnunciosComUsuario = AnunciosRow & {
+  usuario?: {
+    id: bigint;
+    nome: string;
+    sobrenome: string;
+    username: string;
+    fotoPerfilUrl: string | null;
+  } | null;
+};
 
-export const toPublicAnuncios = (anuncios: AnunciosRow) => ({
+export const toPublicAnuncios = (anuncios: AnunciosComUsuario) => ({
   id: anuncios.id.toString(),
   usuarioId: anuncios.usuarioId.toString(),
   titulo: anuncios.titulo,
@@ -45,8 +53,24 @@ export const toPublicAnuncios = (anuncios: AnunciosRow) => ({
   latitude: anuncios.latitude === null ? null : String(anuncios.latitude),
   longitude: anuncios.longitude === null ? null : String(anuncios.longitude),
   cidade: anuncios.cidade,
-  createdAt: anuncios.createdAt
+  createdAt: anuncios.createdAt,
+  usuario: anuncios.usuario
+    ? {
+        id: anuncios.usuario.id.toString(),
+        nome: `${anuncios.usuario.nome} ${anuncios.usuario.sobrenome}`.trim(),
+        username: anuncios.usuario.username,
+        fotoPerfilUrl: anuncios.usuario.fotoPerfilUrl
+      }
+    : null
 });
+
+const comUsuario = () =>
+  db.orm.public.Anuncios.include('usuario', (usuario) =>
+    usuario.select('id', 'nome', 'sobrenome', 'username', 'fotoPerfilUrl')
+  );
+
+const timestamp = (valor: unknown) => Date.parse(String(valor));
+const porMaisRecente = (a: AnunciosRow, b: AnunciosRow) => timestamp(b.createdAt) - timestamp(a.createdAt);
 
 async function garantirEsporte(esporteId: number) {
   const esporte = await db.orm.public.Esportes.first({ id: esporteId });
@@ -73,30 +97,29 @@ export async function createAnuncios(data: CreateAnunciosInput) {
   } as never);
 }
 
+// Listagem pública: somente anúncios ativos, do mais recente para o mais antigo.
 export async function getAllAnuncios(filtros: FiltrosAnuncios = {}) {
   const take = Math.min(Math.max(filtros.limit ?? 20, 1), 100);
   const skip = Math.max(filtros.offset ?? 0, 0);
 
-  const where: { status: StatusAnuncio; esporteId?: number; cidade?: string } = {
-    status: filtros.status ?? 'ativo'
-  };
-  if (filtros.esporteId !== undefined) where.esporteId = filtros.esporteId;
-  if (filtros.cidade !== undefined) where.cidade = filtros.cidade;
+  let lista = await comUsuario().all();
+  lista = lista.filter((a) => String(a.status) === 'ativo');
+  if (filtros.esporteId !== undefined) lista = lista.filter((a) => a.esporteId === filtros.esporteId);
+  if (filtros.cidade !== undefined) lista = lista.filter((a) => a.cidade === filtros.cidade);
 
-  const resultado: AnunciosRow[] = [];
-  let indice = 0;
+  return lista.sort(porMaisRecente).slice(skip, skip + take);
+}
 
-  for await (const anuncio of db.orm.public.Anuncios.where(where as never).all()) {
-    if (indice >= skip + take) break;
-    if (indice >= skip) resultado.push(anuncio);
-    indice++;
-  }
-
-  return resultado;
+// Anúncios do usuário logado: ativos, pausados e vendidos (nunca os removidos).
+export async function getMeusAnuncios(usuarioId: bigint) {
+  const lista = await comUsuario().all();
+  return lista
+    .filter((a) => a.usuarioId === usuarioId && String(a.status) !== 'removido')
+    .sort(porMaisRecente);
 }
 
 export async function getAnunciosById(id: bigint) {
-  const anuncios = await db.orm.public.Anuncios.first({ id });
+  const anuncios = await comUsuario().first({ id });
   if (!anuncios || String(anuncios.status) === 'removido') {
     throw new HttpError(404, 'Anúncio não encontrado.');
   }

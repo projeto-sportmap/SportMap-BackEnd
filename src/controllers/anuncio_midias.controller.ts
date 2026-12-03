@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { unlink } from 'node:fs/promises';
 import * as AnuncioMidiasService from '../services/anuncio_midias.service.js';
 import { HttpError } from '../lib/http-error.js';
 
@@ -61,6 +62,25 @@ export const createAnuncioMidias = async (req: Request, res: Response) => {
   });
 
   res.status(201).json(AnuncioMidiasService.toPublicAnuncioMidias(midias));
+};
+
+// Upload da foto do anúncio (multipart: campos anuncioId e foto). O dono vem do token.
+export const uploadAnuncioMidia = async (req: Request, res: Response) => {
+  if (!req.file) throw new HttpError(400, 'Envie uma imagem no campo "foto".');
+  const arquivo = req.file;
+
+  try {
+    const midias = await AnuncioMidiasService.uploadAnuncioMidia(
+      readBigInt(req.body?.anuncioId, 'anuncioId'),
+      readBigInt(res.locals.userId, 'usuarioId'),
+      `/uploads/${arquivo.filename}`
+    );
+    res.status(201).json(AnuncioMidiasService.toPublicAnuncioMidias(midias));
+  } catch (erro) {
+    // Não deixa o arquivo órfão na pasta uploads se o anúncio for inválido ou de outra pessoa
+    await unlink(arquivo.path).catch(() => undefined);
+    throw erro;
+  }
 };
 
 export const getAllAnuncioMidias = async (req: Request, res: Response) => {

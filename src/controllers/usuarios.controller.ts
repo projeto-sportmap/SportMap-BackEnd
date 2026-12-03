@@ -1,6 +1,12 @@
 import type { Request, Response } from 'express';
 import * as UsuariosService from '../services/usuarios.service.js';
 import { HttpError } from '../lib/http-error.js';
+import { logger } from '../config/logger.js';
+import {
+  BUCKET_AVATARS,
+  removePublicImageIfOwned,
+  validatePublicImageUrl,
+} from '../services/supabaseStorage.service.js';
 
 const readId = (req: Request) => {
   const value = String(req.params.id);
@@ -237,8 +243,8 @@ export const createUsuario = async (
         100,
       ),
 
-      username: validarUsername(
-        body.username,
+      usuario: validarUsername(
+        body.usuario,
       ),
 
       email: validarEmail(
@@ -339,12 +345,10 @@ export const updateUsuario = async (
     );
   }
 
-  if (body.username !== undefined) {
-    changes.username =
-      validarUsername(
-        body.username,
-      );
-  }
+  if (body.usuario !== undefined) {
+  changes.username =
+    validarUsername(body.usuario);
+}
 
   if (body.email !== undefined) {
     changes.email =
@@ -363,7 +367,25 @@ export const updateUsuario = async (
   );
 
   if (foto !== undefined) {
+    if (foto !== null) {
+      validatePublicImageUrl(foto, BUCKET_AVATARS, String(res.locals.userId));
+    }
     changes.fotoPerfilUrl = foto;
+    changes.fotoPerfilData = null;
+  }
+
+  const fotoCapa = textoOpcional(
+    body.fotoCapaUrl,
+    'Foto de capa',
+    500,
+  );
+
+  if (fotoCapa !== undefined) {
+    if (fotoCapa !== null) {
+      validatePublicImageUrl(fotoCapa, BUCKET_AVATARS, String(res.locals.userId));
+    }
+    changes.fotoCapaUrl = fotoCapa;
+    changes.fotoCapaData = null;
   }
 
   const cidade = textoOpcional(
@@ -396,14 +418,32 @@ export const updateUsuario = async (
     );
   }
 
-  res.json(
-    UsuariosService.toPublicUsuario(
-      await UsuariosService.updateUsuario(
-        readId(req),
-        changes,
-      ),
-    ),
-  );
+  const id = readId(req);
+  const anterior = await UsuariosService.getUsuarioById(id);
+  const atualizado = await UsuariosService.updateUsuario(id, changes);
+  const userId = String(res.locals.userId);
+
+  if (foto !== undefined && foto !== anterior.fotoPerfilUrl) {
+    try {
+      await removePublicImageIfOwned(BUCKET_AVATARS, anterior.fotoPerfilUrl, userId);
+    } catch (error) {
+      logger.error('Falha ao remover avatar antigo do Supabase Storage.', {
+        message: error instanceof Error ? error.message : 'Erro desconhecido.',
+      });
+    }
+  }
+
+  if (fotoCapa !== undefined && fotoCapa !== anterior.fotoCapaUrl) {
+    try {
+      await removePublicImageIfOwned(BUCKET_AVATARS, anterior.fotoCapaUrl, userId);
+    } catch (error) {
+      logger.error('Falha ao remover capa antiga do Supabase Storage.', {
+        message: error instanceof Error ? error.message : 'Erro desconhecido.',
+      });
+    }
+  }
+
+  res.json(UsuariosService.toPublicUsuario(atualizado));
 };
 
 export const deleteUsuario = async (
@@ -448,40 +488,6 @@ export const updateLocalizacao = async (
       usuario,
     ),
   );
-};
-
-export const updateFoto = async (
-  req: Request,
-  res: Response,
-) => {
-  if (!req.file) {
-    throw new HttpError(
-      400,
-      'Envie uma foto no campo "foto".',
-    );
-  }
-
-  const usuario =
-    await UsuariosService.updateUsuario(
-      readId(req),
-      {
-        fotoPerfilData: `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
-      },
-    );
-
-  res.json(
-    UsuariosService.toPublicUsuario(
-      usuario,
-    ),
-  );
-};
-
-export const updateCapa = async (req: Request, res: Response) => {
-  if (!req.file) throw new HttpError(400, 'Envie uma foto no campo "foto".');
-  const usuario = await UsuariosService.updateUsuario(readId(req), {
-    fotoCapaData: `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
-  });
-  res.json(UsuariosService.toPublicUsuario(usuario));
 };
 
 export const getImagemPerfil = async (req: Request, res: Response) => {

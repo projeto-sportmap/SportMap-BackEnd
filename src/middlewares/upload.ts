@@ -25,15 +25,3 @@ export const uploadFoto = multer({
     cb(null, true);
   },
 }).single('foto');
-
-// Fotos do perfil ficam no Postgres para continuarem disponíveis após deploys.
-export const uploadImagemPerfil = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 2 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    if (!tiposPermitidos.includes(file.mimetype)) {
-      return cb(new HttpError(400, 'A foto deve ser JPG, PNG ou WEBP.'));
-    }
-    cb(null, true);
-  },
-}).single('foto');
