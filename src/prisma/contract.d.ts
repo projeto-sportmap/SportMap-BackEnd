@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'58bf2c47e593ecd953bb5a732f403b96e43f69b9adad1de537f90dd8a395d308'>;
+  StorageHashBase<'6a04237a755c51f39ef9a30749b98d34844b11a6ea653d69e852de3363ed5535'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -352,6 +352,91 @@ export type FieldOutputTypes = {
       readonly nivel: Varchar<20> | null;
       readonly dataFim: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     };
+    readonly FlowComentarios: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'];
+      readonly parentId: CodecTypes['pg/int8@1']['output'] | null;
+      readonly conteudo: CodecTypes['pg/text@1']['output'];
+      readonly repliesCount: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly deletedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    };
+    readonly FlowCompartilhamentos: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'];
+      readonly destinatarioId: CodecTypes['pg/int8@1']['output'] | null;
+      readonly canal: CodecTypes['sql/varchar@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly FlowCurtidas: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly FlowDenuncias: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly denuncianteId: CodecTypes['pg/int8@1']['output'];
+      readonly motivo: CodecTypes['sql/varchar@1']['output'];
+      readonly detalhes: Varchar<1000> | null;
+      readonly status: CodecTypes['sql/varchar@1']['output'];
+      readonly revisadoPor: CodecTypes['pg/int8@1']['output'] | null;
+      readonly revisadoEm: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly FlowMencoes: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly comentarioId: CodecTypes['pg/int8@1']['output'] | null;
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly Flows: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'];
+      readonly esporteId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly comunidadeId: CodecTypes['pg/int8@1']['output'] | null;
+      readonly titulo: Varchar<150> | null;
+      readonly descricao: CodecTypes['pg/text@1']['output'] | null;
+      readonly videoUrl: CodecTypes['sql/varchar@1']['output'] | null;
+      readonly thumbnailUrl: CodecTypes['sql/varchar@1']['output'] | null;
+      readonly duracaoSegundos: Numeric<6, 2> | null;
+      readonly largura: CodecTypes['pg/int4@1']['output'] | null;
+      readonly altura: CodecTypes['pg/int4@1']['output'] | null;
+      readonly tamanhoBytes: CodecTypes['pg/int8@1']['output'] | null;
+      readonly latitude: Numeric<9, 6> | null;
+      readonly longitude: Numeric<9, 6> | null;
+      readonly status: CodecTypes['sql/varchar@1']['output'];
+      readonly visibilidade: CodecTypes['sql/varchar@1']['output'];
+      readonly erroProcessamento: CodecTypes['pg/text@1']['output'] | null;
+      readonly viewsCount: CodecTypes['pg/int8@1']['output'];
+      readonly likesCount: CodecTypes['pg/int4@1']['output'];
+      readonly commentsCount: CodecTypes['pg/int4@1']['output'];
+      readonly sharesCount: CodecTypes['pg/int4@1']['output'];
+      readonly savesCount: CodecTypes['pg/int4@1']['output'];
+      readonly publicadoEm: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly deletedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    };
+    readonly FlowSalvos: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly FlowVisualizacoes: {
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly flowId: CodecTypes['pg/int8@1']['output'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['output'] | null;
+      readonly segundosAssistidos: Numeric<6, 2>;
+      readonly completou: CodecTypes['pg/bool@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
     readonly Mensagens: {
       readonly id: CodecTypes['pg/int8@1']['output'];
       readonly conversaId: CodecTypes['pg/int8@1']['output'];
@@ -413,6 +498,7 @@ export type FieldOutputTypes = {
       readonly tipoUsuarioId: CodecTypes['pg/int4@1']['output'] | null;
       readonly fotoPerfilData: CodecTypes['pg/text@1']['output'] | null;
       readonly fotoCapaData: CodecTypes['pg/text@1']['output'] | null;
+      readonly fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
     };
   };
 };
@@ -529,6 +615,91 @@ export type FieldInputTypes = {
       readonly nivel: CodecTypes['sql/varchar@1']['input'] | null;
       readonly dataFim: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
     };
+    readonly FlowComentarios: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'];
+      readonly parentId: CodecTypes['pg/int8@1']['input'] | null;
+      readonly conteudo: CodecTypes['pg/text@1']['input'];
+      readonly repliesCount: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly deletedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+    };
+    readonly FlowCompartilhamentos: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'];
+      readonly destinatarioId: CodecTypes['pg/int8@1']['input'] | null;
+      readonly canal: CodecTypes['sql/varchar@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly FlowCurtidas: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly FlowDenuncias: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly denuncianteId: CodecTypes['pg/int8@1']['input'];
+      readonly motivo: CodecTypes['sql/varchar@1']['input'];
+      readonly detalhes: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly status: CodecTypes['sql/varchar@1']['input'];
+      readonly revisadoPor: CodecTypes['pg/int8@1']['input'] | null;
+      readonly revisadoEm: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly FlowMencoes: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly comentarioId: CodecTypes['pg/int8@1']['input'] | null;
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly Flows: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'];
+      readonly esporteId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly comunidadeId: CodecTypes['pg/int8@1']['input'] | null;
+      readonly titulo: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly descricao: CodecTypes['pg/text@1']['input'] | null;
+      readonly videoUrl: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly thumbnailUrl: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly duracaoSegundos: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly largura: CodecTypes['pg/int4@1']['input'] | null;
+      readonly altura: CodecTypes['pg/int4@1']['input'] | null;
+      readonly tamanhoBytes: CodecTypes['pg/int8@1']['input'] | null;
+      readonly latitude: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly longitude: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly status: CodecTypes['sql/varchar@1']['input'];
+      readonly visibilidade: CodecTypes['sql/varchar@1']['input'];
+      readonly erroProcessamento: CodecTypes['pg/text@1']['input'] | null;
+      readonly viewsCount: CodecTypes['pg/int8@1']['input'];
+      readonly likesCount: CodecTypes['pg/int4@1']['input'];
+      readonly commentsCount: CodecTypes['pg/int4@1']['input'];
+      readonly sharesCount: CodecTypes['pg/int4@1']['input'];
+      readonly savesCount: CodecTypes['pg/int4@1']['input'];
+      readonly publicadoEm: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly deletedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+    };
+    readonly FlowSalvos: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly FlowVisualizacoes: {
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly flowId: CodecTypes['pg/int8@1']['input'];
+      readonly usuarioId: CodecTypes['pg/int8@1']['input'] | null;
+      readonly segundosAssistidos: CodecTypes['pg/numeric@1']['input'];
+      readonly completou: CodecTypes['pg/bool@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
     readonly Mensagens: {
       readonly id: CodecTypes['pg/int8@1']['input'];
       readonly conversaId: CodecTypes['pg/int8@1']['input'];
@@ -590,6 +761,7 @@ export type FieldInputTypes = {
       readonly tipoUsuarioId: CodecTypes['pg/int4@1']['input'] | null;
       readonly fotoPerfilData: CodecTypes['pg/text@1']['input'] | null;
       readonly fotoCapaData: CodecTypes['pg/text@1']['input'] | null;
+      readonly fotoCapaUrl: CodecTypes['pg/text@1']['input'] | null;
     };
   };
 };
@@ -705,6 +877,91 @@ export type StorageColumnTypes = {
       readonly nivel: Varchar<20> | null;
       readonly status: CodecTypes['pg/text@1']['output'];
       readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+    };
+    readonly flow_comentarios: {
+      readonly conteudo: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly deleted_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly parent_id: CodecTypes['pg/int8@1']['output'] | null;
+      readonly replies_count: CodecTypes['pg/int4@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+    };
+    readonly flow_compartilhamentos: {
+      readonly canal: CodecTypes['sql/varchar@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly destinatario_id: CodecTypes['pg/int8@1']['output'] | null;
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+    };
+    readonly flow_curtidas: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+    };
+    readonly flow_denuncias: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly denunciante_id: CodecTypes['pg/int8@1']['output'];
+      readonly detalhes: Varchar<1000> | null;
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly motivo: CodecTypes['sql/varchar@1']['output'];
+      readonly revisado_em: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly revisado_por: CodecTypes['pg/int8@1']['output'] | null;
+      readonly status: CodecTypes['sql/varchar@1']['output'];
+    };
+    readonly flow_mencoes: {
+      readonly comentario_id: CodecTypes['pg/int8@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+    };
+    readonly flow_salvos: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+    };
+    readonly flow_visualizacoes: {
+      readonly completou: CodecTypes['pg/bool@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly flow_id: CodecTypes['pg/int8@1']['output'];
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly segundos_assistidos: Numeric<6, 2>;
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'] | null;
+    };
+    readonly flows: {
+      readonly altura: CodecTypes['pg/int4@1']['output'] | null;
+      readonly comments_count: CodecTypes['pg/int4@1']['output'];
+      readonly comunidade_id: CodecTypes['pg/int8@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly deleted_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly descricao: CodecTypes['pg/text@1']['output'] | null;
+      readonly duracao_segundos: Numeric<6, 2> | null;
+      readonly erro_processamento: CodecTypes['pg/text@1']['output'] | null;
+      readonly esporte_id: CodecTypes['pg/int4@1']['output'] | null;
+      readonly id: CodecTypes['pg/int8@1']['output'];
+      readonly largura: CodecTypes['pg/int4@1']['output'] | null;
+      readonly latitude: Numeric<9, 6> | null;
+      readonly likes_count: CodecTypes['pg/int4@1']['output'];
+      readonly longitude: Numeric<9, 6> | null;
+      readonly publicado_em: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly saves_count: CodecTypes['pg/int4@1']['output'];
+      readonly shares_count: CodecTypes['pg/int4@1']['output'];
+      readonly status: CodecTypes['sql/varchar@1']['output'];
+      readonly tamanho_bytes: CodecTypes['pg/int8@1']['output'] | null;
+      readonly thumbnail_url: CodecTypes['sql/varchar@1']['output'] | null;
+      readonly titulo: Varchar<150> | null;
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['output'];
+      readonly video_url: CodecTypes['sql/varchar@1']['output'] | null;
+      readonly views_count: CodecTypes['pg/int8@1']['output'];
+      readonly visibilidade: CodecTypes['sql/varchar@1']['output'];
     };
     readonly mensagens: {
       readonly conteudo: CodecTypes['pg/text@1']['output'] | null;
@@ -883,6 +1140,91 @@ export type StorageColumnInputTypes = {
       readonly status: CodecTypes['pg/text@1']['input'];
       readonly usuario_id: CodecTypes['pg/int8@1']['input'];
     };
+    readonly flow_comentarios: {
+      readonly conteudo: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly deleted_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly parent_id: CodecTypes['pg/int8@1']['input'] | null;
+      readonly replies_count: CodecTypes['pg/int4@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'];
+    };
+    readonly flow_compartilhamentos: {
+      readonly canal: CodecTypes['sql/varchar@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly destinatario_id: CodecTypes['pg/int8@1']['input'] | null;
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'];
+    };
+    readonly flow_curtidas: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'];
+    };
+    readonly flow_denuncias: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly denunciante_id: CodecTypes['pg/int8@1']['input'];
+      readonly detalhes: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly motivo: CodecTypes['sql/varchar@1']['input'];
+      readonly revisado_em: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly revisado_por: CodecTypes['pg/int8@1']['input'] | null;
+      readonly status: CodecTypes['sql/varchar@1']['input'];
+    };
+    readonly flow_mencoes: {
+      readonly comentario_id: CodecTypes['pg/int8@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'];
+    };
+    readonly flow_salvos: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'];
+    };
+    readonly flow_visualizacoes: {
+      readonly completou: CodecTypes['pg/bool@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly flow_id: CodecTypes['pg/int8@1']['input'];
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly segundos_assistidos: CodecTypes['pg/numeric@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'] | null;
+    };
+    readonly flows: {
+      readonly altura: CodecTypes['pg/int4@1']['input'] | null;
+      readonly comments_count: CodecTypes['pg/int4@1']['input'];
+      readonly comunidade_id: CodecTypes['pg/int8@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly deleted_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly descricao: CodecTypes['pg/text@1']['input'] | null;
+      readonly duracao_segundos: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly erro_processamento: CodecTypes['pg/text@1']['input'] | null;
+      readonly esporte_id: CodecTypes['pg/int4@1']['input'] | null;
+      readonly id: CodecTypes['pg/int8@1']['input'];
+      readonly largura: CodecTypes['pg/int4@1']['input'] | null;
+      readonly latitude: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly likes_count: CodecTypes['pg/int4@1']['input'];
+      readonly longitude: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly publicado_em: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly saves_count: CodecTypes['pg/int4@1']['input'];
+      readonly shares_count: CodecTypes['pg/int4@1']['input'];
+      readonly status: CodecTypes['sql/varchar@1']['input'];
+      readonly tamanho_bytes: CodecTypes['pg/int8@1']['input'] | null;
+      readonly thumbnail_url: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly titulo: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly usuario_id: CodecTypes['pg/int8@1']['input'];
+      readonly video_url: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly views_count: CodecTypes['pg/int8@1']['input'];
+      readonly visibilidade: CodecTypes['sql/varchar@1']['input'];
+    };
     readonly mensagens: {
       readonly conteudo: CodecTypes['pg/text@1']['input'] | null;
       readonly conversa_id: CodecTypes['pg/int8@1']['input'];
@@ -956,10 +1298,17 @@ export namespace Models {
     atividades: public_Atividades[];
     comunidades: public_Comunidades[];
     eventos: public_Eventos[];
+    flows: public_Flows[];
     publicacoes: public_Publicacoes[];
     usuarioEsportes: public_UsuarioEsportes[];
     readonly [RelationKeys]?:
-      'anuncios' | 'atividades' | 'comunidades' | 'eventos' | 'publicacoes' | 'usuarioEsportes';
+      | 'anuncios'
+      | 'atividades'
+      | 'comunidades'
+      | 'eventos'
+      | 'flows'
+      | 'publicacoes'
+      | 'usuarioEsportes';
   };
   export type public_TipoUsuario = {
     id: CodecTypes['pg/int4@1']['output'];
@@ -987,6 +1336,7 @@ export namespace Models {
     tipoUsuarioId: CodecTypes['pg/int4@1']['output'] | null;
     fotoPerfilData: CodecTypes['pg/text@1']['output'] | null;
     fotoCapaData: CodecTypes['pg/text@1']['output'] | null;
+    fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
     anuncioFavoritos: public_AnuncioFavoritos[];
     anuncios: public_Anuncios[];
     atividades: public_Atividades[];
@@ -998,6 +1348,16 @@ export namespace Models {
     conversaParticipantes: public_ConversaParticipantes[];
     curtidas: public_Curtidas[];
     eventos: public_Eventos[];
+    flowComentarios: public_FlowComentarios[];
+    flowCompartilhamentos: public_FlowCompartilhamentos[];
+    flowCompartilhamentosFlowCompartilhamentos: public_FlowCompartilhamentos[];
+    flowCurtidas: public_FlowCurtidas[];
+    flowDenuncias: public_FlowDenuncias[];
+    flowDenunciasFlowDenuncias: public_FlowDenuncias[];
+    flowMencoes: public_FlowMencoes[];
+    flowSalvos: public_FlowSalvos[];
+    flowVisualizacoes: public_FlowVisualizacoes[];
+    flows: public_Flows[];
     mensagens: public_Mensagens[];
     publicacoes: public_Publicacoes[];
     seguidores: public_Seguidores[];
@@ -1016,6 +1376,16 @@ export namespace Models {
       | 'conversaParticipantes'
       | 'curtidas'
       | 'eventos'
+      | 'flowComentarios'
+      | 'flowCompartilhamentos'
+      | 'flowCompartilhamentosFlowCompartilhamentos'
+      | 'flowCurtidas'
+      | 'flowDenuncias'
+      | 'flowDenunciasFlowDenuncias'
+      | 'flowMencoes'
+      | 'flowSalvos'
+      | 'flowVisualizacoes'
+      | 'flows'
       | 'mensagens'
       | 'publicacoes'
       | 'seguidores'
@@ -1098,8 +1468,10 @@ export namespace Models {
     comunidadeParticipantes: public_ComunidadeParticipantes[];
     criador: public_Usuarios;
     esporte: public_Esportes | null;
+    flows: public_Flows[];
     publicacoes: public_Publicacoes[];
-    readonly [RelationKeys]?: 'comunidadeParticipantes' | 'criador' | 'esporte' | 'publicacoes';
+    readonly [RelationKeys]?:
+      'comunidadeParticipantes' | 'criador' | 'esporte' | 'flows' | 'publicacoes';
   };
   export type public_Publicacoes = {
     id: CodecTypes['pg/int8@1']['output'];
@@ -1199,6 +1571,139 @@ export namespace Models {
     usuario: public_Usuarios;
     readonly [RelationKeys]?: 'esporte' | 'usuario';
   };
+  export type public_Flows = {
+    id: CodecTypes['pg/int8@1']['output'];
+    usuarioId: CodecTypes['pg/int8@1']['output'];
+    esporteId: CodecTypes['pg/int4@1']['output'] | null;
+    comunidadeId: CodecTypes['pg/int8@1']['output'] | null;
+    titulo: Varchar<150> | null;
+    descricao: CodecTypes['pg/text@1']['output'] | null;
+    videoUrl: CodecTypes['sql/varchar@1']['output'] | null;
+    thumbnailUrl: CodecTypes['sql/varchar@1']['output'] | null;
+    duracaoSegundos: Numeric<6, 2> | null;
+    largura: CodecTypes['pg/int4@1']['output'] | null;
+    altura: CodecTypes['pg/int4@1']['output'] | null;
+    tamanhoBytes: CodecTypes['pg/int8@1']['output'] | null;
+    latitude: Numeric<9, 6> | null;
+    longitude: Numeric<9, 6> | null;
+    status: CodecTypes['sql/varchar@1']['output'];
+    visibilidade: CodecTypes['sql/varchar@1']['output'];
+    erroProcessamento: CodecTypes['pg/text@1']['output'] | null;
+    viewsCount: CodecTypes['pg/int8@1']['output'];
+    likesCount: CodecTypes['pg/int4@1']['output'];
+    commentsCount: CodecTypes['pg/int4@1']['output'];
+    sharesCount: CodecTypes['pg/int4@1']['output'];
+    savesCount: CodecTypes['pg/int4@1']['output'];
+    publicadoEm: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    deletedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    comunidade: public_Comunidades | null;
+    esporte: public_Esportes | null;
+    flowComentarios: public_FlowComentarios[];
+    flowCompartilhamentos: public_FlowCompartilhamentos[];
+    flowCurtidas: public_FlowCurtidas[];
+    flowDenuncias: public_FlowDenuncias[];
+    flowMencoes: public_FlowMencoes[];
+    flowSalvos: public_FlowSalvos[];
+    flowVisualizacoes: public_FlowVisualizacoes[];
+    usuario: public_Usuarios;
+    readonly [RelationKeys]?:
+      | 'comunidade'
+      | 'esporte'
+      | 'flowComentarios'
+      | 'flowCompartilhamentos'
+      | 'flowCurtidas'
+      | 'flowDenuncias'
+      | 'flowMencoes'
+      | 'flowSalvos'
+      | 'flowVisualizacoes'
+      | 'usuario';
+  };
+  export type public_FlowComentarios = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    usuarioId: CodecTypes['pg/int8@1']['output'];
+    parentId: CodecTypes['pg/int8@1']['output'] | null;
+    conteudo: CodecTypes['pg/text@1']['output'];
+    repliesCount: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    deletedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    flow: public_Flows;
+    flowComentarios: public_FlowComentarios[];
+    flowMencoes: public_FlowMencoes[];
+    parent: public_FlowComentarios | null;
+    usuario: public_Usuarios;
+    readonly [RelationKeys]?: 'flow' | 'flowComentarios' | 'flowMencoes' | 'parent' | 'usuario';
+  };
+  export type public_FlowCompartilhamentos = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    usuarioId: CodecTypes['pg/int8@1']['output'];
+    destinatarioId: CodecTypes['pg/int8@1']['output'] | null;
+    canal: CodecTypes['sql/varchar@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    destinatario: public_Usuarios | null;
+    flow: public_Flows;
+    usuario: public_Usuarios;
+    readonly [RelationKeys]?: 'destinatario' | 'flow' | 'usuario';
+  };
+  export type public_FlowCurtidas = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    usuarioId: CodecTypes['pg/int8@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    flow: public_Flows;
+    usuario: public_Usuarios;
+    readonly [RelationKeys]?: 'flow' | 'usuario';
+  };
+  export type public_FlowDenuncias = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    denuncianteId: CodecTypes['pg/int8@1']['output'];
+    motivo: CodecTypes['sql/varchar@1']['output'];
+    detalhes: Varchar<1000> | null;
+    status: CodecTypes['sql/varchar@1']['output'];
+    revisadoPor: CodecTypes['pg/int8@1']['output'] | null;
+    revisadoEm: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    denunciante: public_Usuarios;
+    flow: public_Flows;
+    usuarios: public_Usuarios | null;
+    readonly [RelationKeys]?: 'denunciante' | 'flow' | 'usuarios';
+  };
+  export type public_FlowMencoes = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    comentarioId: CodecTypes['pg/int8@1']['output'] | null;
+    usuarioId: CodecTypes['pg/int8@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    comentario: public_FlowComentarios | null;
+    flow: public_Flows;
+    usuario: public_Usuarios;
+    readonly [RelationKeys]?: 'comentario' | 'flow' | 'usuario';
+  };
+  export type public_FlowSalvos = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    usuarioId: CodecTypes['pg/int8@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    flow: public_Flows;
+    usuario: public_Usuarios;
+    readonly [RelationKeys]?: 'flow' | 'usuario';
+  };
+  export type public_FlowVisualizacoes = {
+    id: CodecTypes['pg/int8@1']['output'];
+    flowId: CodecTypes['pg/int8@1']['output'];
+    usuarioId: CodecTypes['pg/int8@1']['output'] | null;
+    segundosAssistidos: Numeric<6, 2>;
+    completou: CodecTypes['pg/bool@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    flow: public_Flows;
+    usuario: public_Usuarios | null;
+    readonly [RelationKeys]?: 'flow' | 'usuario';
+  };
   export type public_Mensagens = {
     id: CodecTypes['pg/int8@1']['output'];
     conversaId: CodecTypes['pg/int8@1']['output'];
@@ -1258,6 +1763,14 @@ export declare const models: {
     ConversaParticipantes: Models.public_ConversaParticipantes;
     Curtidas: Models.public_Curtidas;
     Eventos: Models.public_Eventos;
+    Flows: Models.public_Flows;
+    FlowComentarios: Models.public_FlowComentarios;
+    FlowCompartilhamentos: Models.public_FlowCompartilhamentos;
+    FlowCurtidas: Models.public_FlowCurtidas;
+    FlowDenuncias: Models.public_FlowDenuncias;
+    FlowMencoes: Models.public_FlowMencoes;
+    FlowSalvos: Models.public_FlowSalvos;
+    FlowVisualizacoes: Models.public_FlowVisualizacoes;
     Mensagens: Models.public_Mensagens;
     PublicacaoMidias: Models.public_PublicacaoMidias;
     Seguidores: Models.public_Seguidores;
@@ -2375,6 +2888,937 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly flow_comentarios: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly parent_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly conteudo: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly replies_count: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly deleted_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'flow_comentarios_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_comentarios_raiz';
+                  readonly columns: readonly ['flow_id', 'created_at'];
+                  readonly where: '(parent_id IS NULL)';
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flow_comentarios_respostas';
+                  readonly columns: readonly ['parent_id', 'created_at'];
+                  readonly where: '(parent_id IS NOT NULL)';
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flow_comentarios_usuario';
+                  readonly columns: readonly ['usuario_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_comentarios';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_comentarios_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_comentarios';
+                    readonly columns: readonly ['parent_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_comentarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_comentarios_parent_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_comentarios';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_comentarios_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly flow_compartilhamentos: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly destinatario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly canal: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'link'>;
+                  };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly comunidade_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'flow_compartilhamentos_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_compartilhamentos_destinatario';
+                  readonly columns: readonly ['destinatario_id', 'created_at'];
+                  readonly where: '(destinatario_id IS NOT NULL)';
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flow_compartilhamentos_flow';
+                  readonly columns: readonly ['flow_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_compartilhamentos';
+                    readonly columns: readonly ['destinatario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_compartilhamentos_destinatario_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_compartilhamentos';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_compartilhamentos_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_compartilhamentos';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_compartilhamentos_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly flow_curtidas: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'flow_curtidas_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['flow_id', 'usuario_id'];
+                  readonly name: 'flow_curtidas_flow_id_usuario_id_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_curtidas_usuario';
+                  readonly columns: readonly ['usuario_id', 'created_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_curtidas';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_curtidas_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_curtidas';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_curtidas_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly flow_denuncias: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly denunciante_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly motivo: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                };
+                readonly detalhes: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 1000 };
+                };
+                readonly status: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'pendente'>;
+                  };
+                };
+                readonly revisado_por: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly revisado_em: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'flow_denuncias_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['flow_id', 'denunciante_id'];
+                  readonly name: 'flow_denuncias_flow_id_denunciante_id_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_denuncias_fila';
+                  readonly columns: readonly ['created_at'];
+                  readonly where: "((status)::text = ANY ((ARRAY['pendente'::character varying, 'em_analise'::character varying])::text[]))";
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_denuncias';
+                    readonly columns: readonly ['denunciante_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_denuncias_denunciante_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_denuncias';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_denuncias_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_denuncias';
+                    readonly columns: readonly ['revisado_por'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_denuncias_revisado_por_fkey';
+                },
+              ];
+            };
+            readonly flow_mencoes: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly comentario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'flow_mencoes_pkey' };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_mencoes_usuario';
+                  readonly columns: readonly ['usuario_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'uq_flow_mencoes_comentario';
+                  readonly columns: readonly ['comentario_id', 'usuario_id'];
+                  readonly where: '(comentario_id IS NOT NULL)';
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'uq_flow_mencoes_descricao';
+                  readonly columns: readonly ['flow_id', 'usuario_id'];
+                  readonly where: '(comentario_id IS NULL)';
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_mencoes';
+                    readonly columns: readonly ['comentario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_comentarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_mencoes_comentario_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_mencoes';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_mencoes_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_mencoes';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_mencoes_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly flow_salvos: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'flow_salvos_pkey' };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['flow_id', 'usuario_id'];
+                  readonly name: 'flow_salvos_flow_id_usuario_id_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_salvos_usuario';
+                  readonly columns: readonly ['usuario_id', 'created_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_salvos';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_salvos_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_salvos';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_salvos_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly flow_visualizacoes: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly flow_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly segundos_assistidos: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', 0>;
+                  };
+                  readonly typeParams: { readonly precision: 6; readonly scale: 2 };
+                };
+                readonly completou: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'flow_visualizacoes_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flow_visualizacoes_flow';
+                  readonly columns: readonly ['flow_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flow_visualizacoes_usuario';
+                  readonly columns: readonly ['usuario_id', 'created_at'];
+                  readonly where: '(usuario_id IS NOT NULL)';
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_visualizacoes';
+                    readonly columns: readonly ['flow_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_visualizacoes_flow_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flow_visualizacoes';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flow_visualizacoes_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly flows: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly usuario_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                };
+                readonly esporte_id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly comunidade_id: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly titulo: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 150 };
+                };
+                readonly descricao: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly video_url: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                };
+                readonly thumbnail_url: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                };
+                readonly duracao_segundos: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6; readonly scale: 2 };
+                };
+                readonly largura: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly altura: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly tamanho_bytes: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                };
+                readonly latitude: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 9; readonly scale: 6 };
+                };
+                readonly longitude: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 9; readonly scale: 6 };
+                };
+                readonly status: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'processando'>;
+                  };
+                };
+                readonly visibilidade: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'publico'>;
+                  };
+                };
+                readonly erro_processamento: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly views_count: {
+                  readonly nativeType: 'int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                };
+                readonly likes_count: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly comments_count: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly shares_count: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly saves_count: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly publicado_em: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly deleted_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'flows_pkey' };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_flows_comunidade';
+                  readonly columns: readonly ['comunidade_id', 'publicado_em'];
+                  readonly where: '(comunidade_id IS NOT NULL)';
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flows_esporte';
+                  readonly columns: readonly ['esporte_id', 'publicado_em'];
+                  readonly where: "(((status)::text = 'publicado'::text) AND (deleted_at IS NULL))";
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flows_feed';
+                  readonly columns: readonly ['publicado_em'];
+                  readonly where: "(((status)::text = 'publicado'::text) AND ((visibilidade)::text = 'publico'::text) AND (deleted_at IS NULL))";
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flows_fila';
+                  readonly columns: readonly ['created_at'];
+                  readonly where: "((status)::text = ANY ((ARRAY['enviando'::character varying, 'processando'::character varying])::text[]))";
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_flows_usuario';
+                  readonly columns: readonly ['usuario_id', 'created_at'];
+                  readonly where: '(deleted_at IS NULL)';
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['comunidade_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'comunidades';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flows_comunidade_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['esporte_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'esportes';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flows_esporte_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flows';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'flows_usuario_id_fkey';
+                },
+              ];
+            };
             readonly mensagens: {
               columns: {
                 readonly id: {
@@ -2837,11 +4281,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
-                readonly foto_capa_url: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
                 readonly cidade: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -2900,6 +4339,11 @@ type ContractBase = Omit<
                   readonly nullable: true;
                 };
                 readonly foto_capa_data: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly foto_capa_url: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -3005,6 +4449,35 @@ type ContractBase = Omit<
     };
     readonly curtidas: { readonly namespace: 'public' & NamespaceId; readonly model: 'Curtidas' };
     readonly eventos: { readonly namespace: 'public' & NamespaceId; readonly model: 'Eventos' };
+    readonly flows: { readonly namespace: 'public' & NamespaceId; readonly model: 'Flows' };
+    readonly flow_comentarios: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowComentarios';
+    };
+    readonly flow_compartilhamentos: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowCompartilhamentos';
+    };
+    readonly flow_curtidas: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowCurtidas';
+    };
+    readonly flow_denuncias: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowDenuncias';
+    };
+    readonly flow_mencoes: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowMencoes';
+    };
+    readonly flow_salvos: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowSalvos';
+    };
+    readonly flow_visualizacoes: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlowVisualizacoes';
+    };
     readonly mensagens: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mensagens' };
     readonly publicacao_midias: {
       readonly namespace: 'public' & NamespaceId;
@@ -3702,6 +5175,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly flows: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['comunidadeId'];
+                };
+              };
               readonly publicacoes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3951,6 +5435,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['esporteId'];
                 };
               };
+              readonly flows: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['esporteId'];
+                };
+              };
               readonly publicacoes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4115,6 +5610,864 @@ type ContractBase = Omit<
                 readonly cidade: { readonly column: 'cidade' };
                 readonly nivel: { readonly column: 'nivel' };
                 readonly dataFim: { readonly column: 'data_fim' };
+              };
+            };
+          };
+          readonly FlowComentarios: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly parentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly conteudo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly repliesCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly flowComentarios: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowComentarios';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['parentId'];
+                };
+              };
+              readonly flowMencoes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowMencoes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['comentarioId'];
+                };
+              };
+              readonly parent: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowComentarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['parentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_comentarios';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly parentId: { readonly column: 'parent_id' };
+                readonly conteudo: { readonly column: 'conteudo' };
+                readonly repliesCount: { readonly column: 'replies_count' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly deletedAt: { readonly column: 'deleted_at' };
+              };
+            };
+          };
+          readonly FlowCompartilhamentos: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly destinatarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly canal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly destinatario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['destinatarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_compartilhamentos';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly destinatarioId: { readonly column: 'destinatario_id' };
+                readonly canal: { readonly column: 'canal' };
+                readonly createdAt: { readonly column: 'created_at' };
+              };
+            };
+          };
+          readonly FlowCurtidas: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_curtidas';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+              };
+            };
+          };
+          readonly FlowDenuncias: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly denuncianteId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly motivo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly detalhes: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 1000 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly revisadoPor: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly revisadoEm: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly denunciante: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['denuncianteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuarios: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['revisadoPor'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_denuncias';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly denuncianteId: { readonly column: 'denunciante_id' };
+                readonly motivo: { readonly column: 'motivo' };
+                readonly detalhes: { readonly column: 'detalhes' };
+                readonly status: { readonly column: 'status' };
+                readonly revisadoPor: { readonly column: 'revisado_por' };
+                readonly revisadoEm: { readonly column: 'revisado_em' };
+                readonly createdAt: { readonly column: 'created_at' };
+              };
+            };
+          };
+          readonly FlowMencoes: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly comentarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly comentario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowComentarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['comentarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_mencoes';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly comentarioId: { readonly column: 'comentario_id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+              };
+            };
+          };
+          readonly Flows: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly esporteId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly comunidadeId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly titulo: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 150 };
+                };
+              };
+              readonly descricao: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly videoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly thumbnailUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly duracaoSegundos: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 6; readonly scale: 2 };
+                };
+              };
+              readonly largura: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly altura: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tamanhoBytes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly latitude: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 9; readonly scale: 6 };
+                };
+              };
+              readonly longitude: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 9; readonly scale: 6 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly visibilidade: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly erroProcessamento: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly viewsCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly likesCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly commentsCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sharesCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly savesCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly publicadoEm: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly comunidade: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Comunidades';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['comunidadeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly esporte: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Esportes';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['esporteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly flowComentarios: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowComentarios';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly flowCompartilhamentos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowCompartilhamentos';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly flowCurtidas: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowCurtidas';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly flowDenuncias: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowDenuncias';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly flowMencoes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowMencoes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly flowSalvos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowSalvos';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly flowVisualizacoes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowVisualizacoes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flowId'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flows';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly esporteId: { readonly column: 'esporte_id' };
+                readonly comunidadeId: { readonly column: 'comunidade_id' };
+                readonly titulo: { readonly column: 'titulo' };
+                readonly descricao: { readonly column: 'descricao' };
+                readonly videoUrl: { readonly column: 'video_url' };
+                readonly thumbnailUrl: { readonly column: 'thumbnail_url' };
+                readonly duracaoSegundos: { readonly column: 'duracao_segundos' };
+                readonly largura: { readonly column: 'largura' };
+                readonly altura: { readonly column: 'altura' };
+                readonly tamanhoBytes: { readonly column: 'tamanho_bytes' };
+                readonly latitude: { readonly column: 'latitude' };
+                readonly longitude: { readonly column: 'longitude' };
+                readonly status: { readonly column: 'status' };
+                readonly visibilidade: { readonly column: 'visibilidade' };
+                readonly erroProcessamento: { readonly column: 'erro_processamento' };
+                readonly viewsCount: { readonly column: 'views_count' };
+                readonly likesCount: { readonly column: 'likes_count' };
+                readonly commentsCount: { readonly column: 'comments_count' };
+                readonly sharesCount: { readonly column: 'shares_count' };
+                readonly savesCount: { readonly column: 'saves_count' };
+                readonly publicadoEm: { readonly column: 'publicado_em' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly deletedAt: { readonly column: 'deleted_at' };
+              };
+            };
+          };
+          readonly FlowSalvos: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_salvos';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+              };
+            };
+          };
+          readonly FlowVisualizacoes: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly flowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly segundosAssistidos: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 6; readonly scale: 2 };
+                };
+              };
+              readonly completou: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly flow: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flowId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuarios';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flow_visualizacoes';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly flowId: { readonly column: 'flow_id' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+                readonly segundosAssistidos: { readonly column: 'segundos_assistidos' };
+                readonly completou: { readonly column: 'completou' };
+                readonly createdAt: { readonly column: 'created_at' };
               };
             };
           };
@@ -4620,6 +6973,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly fotoCapaUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly anuncioFavoritos: {
@@ -4743,6 +7100,116 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['usuarioId'];
                 };
               };
+              readonly flowComentarios: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowComentarios';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly flowCompartilhamentos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowCompartilhamentos';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['destinatarioId'];
+                };
+              };
+              readonly flowCompartilhamentosFlowCompartilhamentos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowCompartilhamentos';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly flowCurtidas: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowCurtidas';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly flowDenuncias: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowDenuncias';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['denuncianteId'];
+                };
+              };
+              readonly flowDenunciasFlowDenuncias: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowDenuncias';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['revisadoPor'];
+                };
+              };
+              readonly flowMencoes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowMencoes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly flowSalvos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowSalvos';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly flowVisualizacoes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlowVisualizacoes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly flows: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flows';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
               readonly mensagens: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4833,6 +7300,7 @@ type ContractBase = Omit<
                 readonly tipoUsuarioId: { readonly column: 'tipo_usuario_id' };
                 readonly fotoPerfilData: { readonly column: 'foto_perfil_data' };
                 readonly fotoCapaData: { readonly column: 'foto_capa_data' };
+                readonly fotoCapaUrl: { readonly column: 'foto_capa_url' };
               };
             };
           };

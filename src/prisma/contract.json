@@ -60,6 +60,38 @@
       "model": "Eventos",
       "namespace": "public"
     },
+    "flow_comentarios": {
+      "model": "FlowComentarios",
+      "namespace": "public"
+    },
+    "flow_compartilhamentos": {
+      "model": "FlowCompartilhamentos",
+      "namespace": "public"
+    },
+    "flow_curtidas": {
+      "model": "FlowCurtidas",
+      "namespace": "public"
+    },
+    "flow_denuncias": {
+      "model": "FlowDenuncias",
+      "namespace": "public"
+    },
+    "flow_mencoes": {
+      "model": "FlowMencoes",
+      "namespace": "public"
+    },
+    "flow_salvos": {
+      "model": "FlowSalvos",
+      "namespace": "public"
+    },
+    "flow_visualizacoes": {
+      "model": "FlowVisualizacoes",
+      "namespace": "public"
+    },
+    "flows": {
+      "model": "Flows",
+      "namespace": "public"
+    },
     "mensagens": {
       "model": "Mensagens",
       "namespace": "public"
@@ -1094,6 +1126,21 @@
                   "namespace": "public"
                 }
               },
+              "flows": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "comunidadeId"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
               "publicacoes": {
                 "cardinality": "1:N",
                 "on": {
@@ -1452,6 +1499,21 @@
                   "namespace": "public"
                 }
               },
+              "flows": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "esporteId"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
               "publicacoes": {
                 "cardinality": "1:N",
                 "on": {
@@ -1695,6 +1757,1285 @@
               },
               "namespaceId": "public",
               "table": "eventos"
+            }
+          },
+          "FlowComentarios": {
+            "fields": {
+              "conteudo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "parentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "repliesCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "flowComentarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "parentId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowComentarios",
+                  "namespace": "public"
+                }
+              },
+              "flowMencoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "comentarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowMencoes",
+                  "namespace": "public"
+                }
+              },
+              "parent": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "parentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "FlowComentarios",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "conteudo": {
+                  "column": "conteudo"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "deletedAt": {
+                  "column": "deleted_at"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "parentId": {
+                  "column": "parent_id"
+                },
+                "repliesCount": {
+                  "column": "replies_count"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_comentarios"
+            }
+          },
+          "FlowCompartilhamentos": {
+            "fields": {
+              "canal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "destinatarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "destinatario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "destinatarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              },
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "canal": {
+                  "column": "canal"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "destinatarioId": {
+                  "column": "destinatario_id"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_compartilhamentos"
+            }
+          },
+          "FlowCurtidas": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_curtidas"
+            }
+          },
+          "FlowDenuncias": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "denuncianteId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "detalhes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 1000
+                  }
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
+              "revisadoEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "revisadoPor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "denunciante": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "denuncianteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              },
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "usuarios": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "revisadoPor"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "denuncianteId": {
+                  "column": "denunciante_id"
+                },
+                "detalhes": {
+                  "column": "detalhes"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "revisadoEm": {
+                  "column": "revisado_em"
+                },
+                "revisadoPor": {
+                  "column": "revisado_por"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_denuncias"
+            }
+          },
+          "FlowMencoes": {
+            "fields": {
+              "comentarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "comentario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "comentarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "FlowComentarios",
+                  "namespace": "public"
+                }
+              },
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "comentarioId": {
+                  "column": "comentario_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_mencoes"
+            }
+          },
+          "FlowSalvos": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_salvos"
+            }
+          },
+          "FlowVisualizacoes": {
+            "fields": {
+              "completou": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "flowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "segundosAssistidos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6,
+                    "scale": 2
+                  }
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "completou": {
+                  "column": "completou"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "flowId": {
+                  "column": "flow_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "segundosAssistidos": {
+                  "column": "segundos_assistidos"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flow_visualizacoes"
+            }
+          },
+          "Flows": {
+            "fields": {
+              "altura": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "commentsCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "comunidadeId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "descricao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "duracaoSegundos": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6,
+                    "scale": 2
+                  }
+                }
+              },
+              "erroProcessamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "esporteId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "largura": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "latitude": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 9,
+                    "scale": 6
+                  }
+                }
+              },
+              "likesCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "longitude": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 9,
+                    "scale": 6
+                  }
+                }
+              },
+              "publicadoEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "savesCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sharesCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
+              "tamanhoBytes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "thumbnailUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
+              "titulo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 150
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "videoUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
+              "viewsCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "visibilidade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "comunidade": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "comunidadeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Comunidades",
+                  "namespace": "public"
+                }
+              },
+              "esporte": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "esporteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Esportes",
+                  "namespace": "public"
+                }
+              },
+              "flowComentarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowComentarios",
+                  "namespace": "public"
+                }
+              },
+              "flowCompartilhamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowCompartilhamentos",
+                  "namespace": "public"
+                }
+              },
+              "flowCurtidas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowCurtidas",
+                  "namespace": "public"
+                }
+              },
+              "flowDenuncias": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowDenuncias",
+                  "namespace": "public"
+                }
+              },
+              "flowMencoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowMencoes",
+                  "namespace": "public"
+                }
+              },
+              "flowSalvos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowSalvos",
+                  "namespace": "public"
+                }
+              },
+              "flowVisualizacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flowId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowVisualizacoes",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuarios",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "altura": {
+                  "column": "altura"
+                },
+                "commentsCount": {
+                  "column": "comments_count"
+                },
+                "comunidadeId": {
+                  "column": "comunidade_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "deletedAt": {
+                  "column": "deleted_at"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "duracaoSegundos": {
+                  "column": "duracao_segundos"
+                },
+                "erroProcessamento": {
+                  "column": "erro_processamento"
+                },
+                "esporteId": {
+                  "column": "esporte_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "largura": {
+                  "column": "largura"
+                },
+                "latitude": {
+                  "column": "latitude"
+                },
+                "likesCount": {
+                  "column": "likes_count"
+                },
+                "longitude": {
+                  "column": "longitude"
+                },
+                "publicadoEm": {
+                  "column": "publicado_em"
+                },
+                "savesCount": {
+                  "column": "saves_count"
+                },
+                "sharesCount": {
+                  "column": "shares_count"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "tamanhoBytes": {
+                  "column": "tamanho_bytes"
+                },
+                "thumbnailUrl": {
+                  "column": "thumbnail_url"
+                },
+                "titulo": {
+                  "column": "titulo"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                },
+                "videoUrl": {
+                  "column": "video_url"
+                },
+                "viewsCount": {
+                  "column": "views_count"
+                },
+                "visibilidade": {
+                  "column": "visibilidade"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flows"
             }
           },
           "Mensagens": {
@@ -2612,6 +3953,156 @@
                 },
                 "to": {
                   "model": "Eventos",
+                  "namespace": "public"
+                }
+              },
+              "flowComentarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowComentarios",
+                  "namespace": "public"
+                }
+              },
+              "flowCompartilhamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "destinatarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowCompartilhamentos",
+                  "namespace": "public"
+                }
+              },
+              "flowCompartilhamentosFlowCompartilhamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowCompartilhamentos",
+                  "namespace": "public"
+                }
+              },
+              "flowCurtidas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowCurtidas",
+                  "namespace": "public"
+                }
+              },
+              "flowDenuncias": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "denuncianteId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowDenuncias",
+                  "namespace": "public"
+                }
+              },
+              "flowDenunciasFlowDenuncias": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "revisadoPor"
+                  ]
+                },
+                "to": {
+                  "model": "FlowDenuncias",
+                  "namespace": "public"
+                }
+              },
+              "flowMencoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowMencoes",
+                  "namespace": "public"
+                }
+              },
+              "flowSalvos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowSalvos",
+                  "namespace": "public"
+                }
+              },
+              "flowVisualizacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "FlowVisualizacoes",
+                  "namespace": "public"
+                }
+              },
+              "flows": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Flows",
                   "namespace": "public"
                 }
               },
@@ -4268,6 +5759,1232 @@
               },
               "uniques": []
             },
+            "flow_comentarios": {
+              "checks": [
+                {
+                  "expression": "(length(btrim(conteudo)) > 0)",
+                  "name": "flow_comentarios_conteudo_check"
+                },
+                {
+                  "expression": "((parent_id IS NULL) OR (parent_id <> id))",
+                  "name": "flow_comentarios_parent_diferente"
+                }
+              ],
+              "columns": {
+                "conteudo": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "deleted_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "parent_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                },
+                "replies_count": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_comentarios_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_comentarios"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_comentarios_parent_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "parent_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_comentarios"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_comentarios"
+                  }
+                },
+                {
+                  "name": "flow_comentarios_usuario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_comentarios"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "flow_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_comentarios_raiz",
+                  "unique": false,
+                  "where": "(parent_id IS NULL)"
+                },
+                {
+                  "columns": [
+                    "parent_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_comentarios_respostas",
+                  "unique": false,
+                  "where": "(parent_id IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "usuario_id"
+                  ],
+                  "name": "idx_flow_comentarios_usuario",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_comentarios_pkey"
+              },
+              "uniques": []
+            },
+            "flow_compartilhamentos": {
+              "checks": [
+                {
+                  "expression": "((canal)::text = ANY ((ARRAY['interno'::character varying, 'link'::character varying, 'externo'::character varying])::text[]))",
+                  "name": "flow_compartilhamentos_canal_check"
+                },
+                {
+                  "expression": "(((canal)::text <> 'interno'::text) OR (destinatario_id IS NOT NULL))",
+                  "name": "flow_compartilhamentos_interno_exige_destinatario"
+                }
+              ],
+              "columns": {
+                "canal": {
+                  "codecId": "sql/varchar@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "link"
+                  },
+                  "nativeType": "character varying",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "destinatario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_compartilhamentos_destinatario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "destinatario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_compartilhamentos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                },
+                {
+                  "name": "flow_compartilhamentos_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_compartilhamentos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_compartilhamentos_usuario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_compartilhamentos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "destinatario_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_compartilhamentos_destinatario",
+                  "unique": false,
+                  "where": "(destinatario_id IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "flow_id"
+                  ],
+                  "name": "idx_flow_compartilhamentos_flow",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_compartilhamentos_pkey"
+              },
+              "uniques": []
+            },
+            "flow_curtidas": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_curtidas_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_curtidas"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_curtidas_usuario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_curtidas"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "usuario_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_curtidas_usuario",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_curtidas_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "flow_id",
+                    "usuario_id"
+                  ],
+                  "name": "flow_curtidas_flow_id_usuario_id_key"
+                }
+              ]
+            },
+            "flow_denuncias": {
+              "checks": [
+                {
+                  "expression": "((motivo)::text = ANY ((ARRAY['spam'::character varying, 'nudez'::character varying, 'violencia'::character varying, 'odio'::character varying, 'assedio'::character varying, 'desinformacao'::character varying, 'direitos_autorais'::character varying, 'outro'::character varying])::text[]))",
+                  "name": "flow_denuncias_motivo_check"
+                },
+                {
+                  "expression": "((status)::text = ANY ((ARRAY['pendente'::character varying, 'em_analise'::character varying, 'aceita'::character varying, 'rejeitada'::character varying])::text[]))",
+                  "name": "flow_denuncias_status_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "denunciante_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "detalhes": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 1000
+                  }
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": false
+                },
+                "revisado_em": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "revisado_por": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "sql/varchar@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pendente"
+                  },
+                  "nativeType": "character varying",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_denuncias_denunciante_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "denunciante_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_denuncias"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                },
+                {
+                  "name": "flow_denuncias_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_denuncias"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_denuncias_revisado_por_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "revisado_por"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_denuncias"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "created_at"
+                  ],
+                  "name": "idx_flow_denuncias_fila",
+                  "unique": false,
+                  "where": "((status)::text = ANY ((ARRAY['pendente'::character varying, 'em_analise'::character varying])::text[]))"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_denuncias_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "flow_id",
+                    "denunciante_id"
+                  ],
+                  "name": "flow_denuncias_flow_id_denunciante_id_key"
+                }
+              ]
+            },
+            "flow_mencoes": {
+              "columns": {
+                "comentario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_mencoes_comentario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "comentario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_mencoes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_comentarios"
+                  }
+                },
+                {
+                  "name": "flow_mencoes_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_mencoes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_mencoes_usuario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_mencoes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "usuario_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_mencoes_usuario",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "comentario_id",
+                    "usuario_id"
+                  ],
+                  "name": "uq_flow_mencoes_comentario",
+                  "unique": true,
+                  "where": "(comentario_id IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "flow_id",
+                    "usuario_id"
+                  ],
+                  "name": "uq_flow_mencoes_descricao",
+                  "unique": true,
+                  "where": "(comentario_id IS NULL)"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_mencoes_pkey"
+              },
+              "uniques": []
+            },
+            "flow_salvos": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_salvos_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_salvos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_salvos_usuario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_salvos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "usuario_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_salvos_usuario",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_salvos_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "flow_id",
+                    "usuario_id"
+                  ],
+                  "name": "flow_salvos_flow_id_usuario_id_key"
+                }
+              ]
+            },
+            "flow_visualizacoes": {
+              "checks": [
+                {
+                  "expression": "(segundos_assistidos >= (0)::numeric)",
+                  "name": "flow_visualizacoes_segundos_assistidos_check"
+                }
+              ],
+              "columns": {
+                "completou": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "flow_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "segundos_assistidos": {
+                  "codecId": "pg/numeric@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6,
+                    "scale": 2
+                  }
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flow_visualizacoes_flow_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flow_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_visualizacoes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  }
+                },
+                {
+                  "name": "flow_visualizacoes_usuario_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flow_visualizacoes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "flow_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_visualizacoes_flow",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuario_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flow_visualizacoes_usuario",
+                  "unique": false,
+                  "where": "(usuario_id IS NOT NULL)"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flow_visualizacoes_pkey"
+              },
+              "uniques": []
+            },
+            "flows": {
+              "checks": [
+                {
+                  "expression": "(altura > 0)",
+                  "name": "flows_altura_check"
+                },
+                {
+                  "expression": "((duracao_segundos > (0)::numeric) AND (duracao_segundos <= (180)::numeric))",
+                  "name": "flows_duracao_segundos_check"
+                },
+                {
+                  "expression": "(largura > 0)",
+                  "name": "flows_largura_check"
+                },
+                {
+                  "expression": "(((status)::text <> 'publicado'::text) OR ((video_url IS NOT NULL) AND (duracao_segundos IS NOT NULL)))",
+                  "name": "flows_publicado_exige_video"
+                },
+                {
+                  "expression": "((status)::text = ANY ((ARRAY['enviando'::character varying, 'processando'::character varying, 'publicado'::character varying, 'falhou'::character varying, 'removido'::character varying])::text[]))",
+                  "name": "flows_status_check"
+                },
+                {
+                  "expression": "(tamanho_bytes > 0)",
+                  "name": "flows_tamanho_bytes_check"
+                },
+                {
+                  "expression": "((visibilidade)::text = ANY ((ARRAY['publico'::character varying, 'seguidores'::character varying, 'privado'::character varying])::text[]))",
+                  "name": "flows_visibilidade_check"
+                }
+              ],
+              "columns": {
+                "altura": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "comments_count": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "comunidade_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "deleted_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "duracao_segundos": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6,
+                    "scale": 2
+                  }
+                },
+                "erro_processamento": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "esporte_id": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "largura": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "latitude": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 9,
+                    "scale": 6
+                  }
+                },
+                "likes_count": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "longitude": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 9,
+                    "scale": 6
+                  }
+                },
+                "publicado_em": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "saves_count": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "shares_count": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "sql/varchar@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "processando"
+                  },
+                  "nativeType": "character varying",
+                  "nullable": false
+                },
+                "tamanho_bytes": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": true
+                },
+                "thumbnail_url": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": true
+                },
+                "titulo": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 150
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8@1",
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "video_url": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": true
+                },
+                "views_count": {
+                  "codecId": "pg/int8@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nativeType": "int8",
+                  "nullable": false
+                },
+                "visibilidade": {
+                  "codecId": "sql/varchar@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "publico"
+                  },
+                  "nativeType": "character varying",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "flows_comunidade_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "comunidade_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "comunidades"
+                  }
+                },
+                {
+                  "name": "flows_esporte_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "esporte_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "esportes"
+                  }
+                },
+                {
+                  "name": "flows_usuario_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flows"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "comunidade_id",
+                    "publicado_em"
+                  ],
+                  "name": "idx_flows_comunidade",
+                  "unique": false,
+                  "where": "(comunidade_id IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "esporte_id",
+                    "publicado_em"
+                  ],
+                  "name": "idx_flows_esporte",
+                  "unique": false,
+                  "where": "(((status)::text = 'publicado'::text) AND (deleted_at IS NULL))"
+                },
+                {
+                  "columns": [
+                    "publicado_em"
+                  ],
+                  "name": "idx_flows_feed",
+                  "unique": false,
+                  "where": "(((status)::text = 'publicado'::text) AND ((visibilidade)::text = 'publico'::text) AND (deleted_at IS NULL))"
+                },
+                {
+                  "columns": [
+                    "created_at"
+                  ],
+                  "name": "idx_flows_fila",
+                  "unique": false,
+                  "where": "((status)::text = ANY ((ARRAY['enviando'::character varying, 'processando'::character varying])::text[]))"
+                },
+                {
+                  "columns": [
+                    "usuario_id",
+                    "created_at"
+                  ],
+                  "name": "idx_flows_usuario",
+                  "unique": false,
+                  "where": "(deleted_at IS NULL)"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "flows_pkey"
+              },
+              "uniques": []
+            },
             "mensagens": {
               "columns": {
                 "conteudo": {
@@ -5051,7 +7768,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "58bf2c47e593ecd953bb5a732f403b96e43f69b9adad1de537f90dd8a395d308"
+    "storageHash": "6a04237a755c51f39ef9a30749b98d34844b11a6ea653d69e852de3363ed5535"
   },
   "capabilities": {
     "postgres": {
