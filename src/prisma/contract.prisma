@@ -6,7 +6,9 @@ model Esportes {
   nome            String            @unique(map: "esportes_nome_key")
   anuncios        Anuncios[]
   atividades      Atividades[]
+  comunidades     Comunidades[]
   eventos         Eventos[]
+  flows           Flows[]
   publicacoes     Publicacoes[]
   usuarioEsportes UsuarioEsportes[]
 
@@ -23,38 +25,51 @@ model TipoUsuario {
 }
 
 model Usuarios {
-  id                    BigInt                  @id(map: "usuarios_pkey") @default(autoincrement())
-  nome                  String
-  sobrenome             String
-  username              String                  @unique(map: "usuarios_username_key")
-  email                 String                  @unique(map: "usuarios_email_key")
-  senhaHash             String                  @map("senha_hash")
-  fotoPerfilUrl         String?                 @map("foto_perfil_url")
-  cidade                String?
-  latitude              Numeric(9, 6)?
-  longitude             Numeric(9, 6)?
-  bio                   String?
-  createdAt             Timestamptz             @default(now()) @map("created_at")
-  updatedAt             Timestamptz             @default(now()) @map("updated_at")
-  role                  String                  @default("USER")
-  tipoUsuarioId         Int?                    @default(1) @map("tipo_usuario_id")
-  fotoPerfilData        String?                 @map("foto_perfil_data")
-  fotoCapaData          String?                 @map("foto_capa_data")
-  anuncioFavoritos      AnuncioFavoritos[]
-  anuncios              Anuncios[]
-  atividades            Atividades[]
-  avaliacoes            Avaliacoes[]
-  comentarios           Comentarios[]
-  compartilhamentos     Compartilhamentos[]
-  conversaParticipantes ConversaParticipantes[]
-  curtidas              Curtidas[]
-  eventos               Eventos[]
-  mensagens             Mensagens[]
-  publicacoes           Publicacoes[]
-  usuarioEsportes       UsuarioEsportes[]
-  seguidores            Seguidores[]            @relation(name: "fk_seguidores_seguido")
-  seguidoresSeguidores  Seguidores[]            @relation(name: "fk_seguidores_seguidor")
-  tipoUsuario           TipoUsuario?            @relation(fields: [tipoUsuarioId], references: [id], onDelete: Restrict, map: "usuarios_tipo_usuario_id_fkey")
+  id                                         BigInt                    @id(map: "usuarios_pkey") @default(autoincrement())
+  nome                                       String
+  sobrenome                                  String
+  username                                   String                    @unique(map: "usuarios_username_key")
+  email                                      String                    @unique(map: "usuarios_email_key")
+  senhaHash                                  String                    @map("senha_hash")
+  fotoPerfilUrl                              String?                   @map("foto_perfil_url")
+  cidade                                     String?
+  latitude                                   Numeric(9, 6)?
+  longitude                                  Numeric(9, 6)?
+  bio                                        String?
+  createdAt                                  Timestamptz               @default(now()) @map("created_at")
+  updatedAt                                  Timestamptz               @default(now()) @map("updated_at")
+  role                                       String                    @default("USER")
+  tipoUsuarioId                              Int?                      @default(1) @map("tipo_usuario_id")
+  fotoPerfilData                             String?                   @map("foto_perfil_data")
+  fotoCapaData                               String?                   @map("foto_capa_data")
+  fotoCapaUrl                                String?                   @map("foto_capa_url")
+  anuncioFavoritos                           AnuncioFavoritos[]
+  anuncios                                   Anuncios[]
+  atividades                                 Atividades[]
+  avaliacoes                                 Avaliacoes[]
+  comentarios                                Comentarios[]
+  compartilhamentos                          Compartilhamentos[]
+  comunidadeParticipantes                    ComunidadeParticipantes[]
+  comunidades                                Comunidades[]
+  conversaParticipantes                      ConversaParticipantes[]
+  curtidas                                   Curtidas[]
+  eventos                                    Eventos[]
+  flowComentarios                            FlowComentarios[]
+  flowCurtidas                               FlowCurtidas[]
+  flowMencoes                                FlowMencoes[]
+  flowSalvos                                 FlowSalvos[]
+  flowVisualizacoes                          FlowVisualizacoes[]
+  flows                                      Flows[]
+  mensagens                                  Mensagens[]
+  publicacoes                                Publicacoes[]
+  usuarioEsportes                            UsuarioEsportes[]
+  flowCompartilhamentos                      FlowCompartilhamentos[]   @relation(name: "flow_compartilhamentos_destinatario_id_fkey")
+  flowCompartilhamentosFlowCompartilhamentos FlowCompartilhamentos[]   @relation(name: "flow_compartilhamentos_usuario_id_fkey")
+  flowDenuncias                              FlowDenuncias[]           @relation(name: "flow_denuncias_denunciante_id_fkey")
+  flowDenunciasFlowDenuncias                 FlowDenuncias[]           @relation(name: "flow_denuncias_revisado_por_fkey")
+  seguidores                                 Seguidores[]              @relation(name: "fk_seguidores_seguido")
+  seguidoresSeguidores                       Seguidores[]              @relation(name: "fk_seguidores_seguidor")
+  tipoUsuario                                TipoUsuario?              @relation(fields: [tipoUsuarioId], references: [id], onDelete: Restrict, map: "usuarios_tipo_usuario_id_fkey")
 
   @@index([role], map: "idx_usuarios_role")
   @@index([latitude, longitude], map: "ix_usuarios_coord")
@@ -157,6 +172,28 @@ model Avaliacoes {
   @@map("avaliacoes")
 }
 
+model Comunidades {
+  id                      BigInt                    @id(map: "comunidades_pkey") @default(autoincrement())
+  criadorId               BigInt                    @map("criador_id")
+  esporteId               Int?                      @map("esporte_id")
+  nome                    VarChar
+  bio                     VarChar(255)?
+  fotoUrl                 String?                   @map("foto_url")
+  createdAt               Timestamptz               @default(now()) @map("created_at")
+  updatedAt               Timestamptz               @default(now()) @map("updated_at")
+  comunidadeParticipantes ComunidadeParticipantes[]
+  flows                   Flows[]
+  publicacoes             Publicacoes[]
+  criador                 Usuarios                  @relation(fields: [criadorId], references: [id], onDelete: Cascade, map: "fk_comunidades_criador")
+  esporte                 Esportes?                 @relation(fields: [esporteId], references: [id], onDelete: SetNull, map: "fk_comunidades_esporte")
+
+  @@unique([criadorId, nome], map: "uq_comunidades_criador_nome")
+  @@index([criadorId], map: "ix_comunidades_criador")
+  @@index([esporteId], map: "ix_comunidades_esporte")
+  @@check(expression: "(length(btrim((nome)::text)) > 0)", map: "ck_comunidades_nome")
+  @@map("comunidades")
+}
+
 model Publicacoes {
   id                BigInt              @id(map: "publicacoes_pkey") @default(autoincrement())
   usuarioId         BigInt              @map("usuario_id")
@@ -165,13 +202,16 @@ model Publicacoes {
   latitude          Numeric(9, 6)?
   longitude         Numeric(9, 6)?
   createdAt         Timestamptz         @default(now()) @map("created_at")
+  comunidadeId      BigInt?             @map("comunidade_id")
   comentarios       Comentarios[]
   compartilhamentos Compartilhamentos[]
   curtidas          Curtidas[]
   publicacaoMidias  PublicacaoMidias[]
+  comunidade        Comunidades?        @relation(fields: [comunidadeId], references: [id], onDelete: SetNull, map: "fk_publicacoes_comunidade", index: false)
   esporte           Esportes?           @relation(fields: [esporteId], references: [id], onDelete: SetNull, map: "fk_publicacoes_esporte")
   usuario           Usuarios            @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "fk_publicacoes_usuario", index: false)
 
+  @@index([comunidadeId, createdAt], map: "ix_publicacoes_comunidade")
   @@index([esporteId], map: "ix_publicacoes_esporte")
   @@index([usuarioId, createdAt], map: "ix_publicacoes_feed")
   @@check(expression: "((latitude IS NULL) = (longitude IS NULL))", map: "ck_publicacoes_coord")
@@ -208,8 +248,23 @@ model Compartilhamentos {
   @@map("compartilhamentos")
 }
 
+model ComunidadeParticipantes {
+  id           BigInt      @id(map: "comunidade_participantes_pkey") @default(autoincrement())
+  comunidadeId BigInt      @map("comunidade_id")
+  usuarioId    BigInt      @map("usuario_id")
+  papel        VarChar     @default("membro")
+  createdAt    Timestamptz @default(now()) @map("created_at")
+  comunidade   Comunidades @relation(fields: [comunidadeId], references: [id], onDelete: Cascade, map: "fk_comunidade_participantes_comunidade", index: false)
+  usuario      Usuarios    @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "fk_comunidade_participantes_usuario")
+
+  @@unique([comunidadeId, usuarioId], map: "uq_comunidade_participantes")
+  @@index([usuarioId], map: "ix_comunidade_participantes_usuario")
+  @@check(expression: "((papel)::text = ANY ((ARRAY['admin'::character varying, 'membro'::character varying])::text[]))", map: "ck_comunidade_participantes_papel")
+  @@map("comunidade_participantes")
+}
+
 model Conversas {
-  id                    Int                     @id(map: "conversas_pkey") @default(autoincrement())
+  id                    BigInt                  @id(map: "conversas_pkey") @default(autoincrement())
   tipo                  VarChar(255)?
   createdAt             Timestamp?              @default(now()) @map("created_at")
   conversaParticipantes ConversaParticipantes[]
@@ -219,9 +274,9 @@ model Conversas {
 }
 
 model ConversaParticipantes {
-  id         Int       @id(map: "conversa_participantes_pkey") @default(autoincrement())
-  conversaId Int       @map("conversa_id")
-  usuarioId  Int       @map("usuario_id")
+  id         BigInt    @id(map: "conversa_participantes_pkey") @default(autoincrement())
+  conversaId BigInt    @map("conversa_id")
+  usuarioId  BigInt    @map("usuario_id")
   conversa   Conversas @relation(fields: [conversaId], references: [id], onDelete: Cascade, map: "fk_cp_conversa", index: false)
   usuario    Usuarios  @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "fk_cp_usuario", index: false)
 
@@ -273,10 +328,184 @@ model Eventos {
   @@map("eventos")
 }
 
+model Flows {
+  id                    BigInt                   @id(map: "flows_pkey") @default(autoincrement())
+  usuarioId             BigInt                   @map("usuario_id")
+  esporteId             Int?                     @map("esporte_id")
+  comunidadeId          BigInt?                  @map("comunidade_id")
+  titulo                VarChar(150)?
+  descricao             String?
+  videoUrl              VarChar?                 @map("video_url")
+  thumbnailUrl          VarChar?                 @map("thumbnail_url")
+  duracaoSegundos       Numeric(6, 2)?           @map("duracao_segundos")
+  largura               Int?
+  altura                Int?
+  tamanhoBytes          BigInt?                  @map("tamanho_bytes")
+  latitude              Numeric(9, 6)?
+  longitude             Numeric(9, 6)?
+  status                VarChar                  @default("processando")
+  visibilidade          VarChar                  @default("publico")
+  erroProcessamento     String?                  @map("erro_processamento")
+  viewsCount            BigInt                   @default(0) @map("views_count")
+  likesCount            Int                      @default(0) @map("likes_count")
+  commentsCount         Int                      @default(0) @map("comments_count")
+  sharesCount           Int                      @default(0) @map("shares_count")
+  savesCount            Int                      @default(0) @map("saves_count")
+  publicadoEm           Timestamptz?             @map("publicado_em")
+  createdAt             Timestamptz              @default(now()) @map("created_at")
+  updatedAt             Timestamptz              @default(now()) @map("updated_at")
+  deletedAt             Timestamptz?             @map("deleted_at")
+  flowComentarios       FlowComentarios[]
+  flowCompartilhamentos FlowCompartilhamentos[]
+  flowCurtidas          FlowCurtidas[]
+  flowDenuncias         FlowDenuncias[]
+  flowMencoes           FlowMencoes[]
+  flowSalvos            FlowSalvos[]
+  flowVisualizacoes     FlowVisualizacoes[]
+  comunidade            Comunidades?             @relation(fields: [comunidadeId], references: [id], onDelete: SetNull, map: "flows_comunidade_id_fkey", index: false)
+  esporte               Esportes?                @relation(fields: [esporteId], references: [id], onDelete: SetNull, map: "flows_esporte_id_fkey", index: false)
+  usuario               Usuarios                 @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "flows_usuario_id_fkey", index: false)
+
+  @@index([comunidadeId, publicadoEm], map: "idx_flows_comunidade", where: "(comunidade_id IS NOT NULL)")
+  @@index([esporteId, publicadoEm], map: "idx_flows_esporte", where: "(((status)::text = 'publicado'::text) AND (deleted_at IS NULL))")
+  @@index([publicadoEm], map: "idx_flows_feed", where: "(((status)::text = 'publicado'::text) AND ((visibilidade)::text = 'publico'::text) AND (deleted_at IS NULL))")
+  @@index([createdAt], map: "idx_flows_fila", where: "((status)::text = ANY ((ARRAY['enviando'::character varying, 'processando'::character varying])::text[]))")
+  @@index([usuarioId, createdAt], map: "idx_flows_usuario", where: "(deleted_at IS NULL)")
+  @@check(expression: "(altura > 0)", map: "flows_altura_check")
+  @@check(expression: "((duracao_segundos > (0)::numeric) AND (duracao_segundos <= (180)::numeric))", map: "flows_duracao_segundos_check")
+  @@check(expression: "(largura > 0)", map: "flows_largura_check")
+  @@check(expression: "(((status)::text <> 'publicado'::text) OR ((video_url IS NOT NULL) AND (duracao_segundos IS NOT NULL)))", map: "flows_publicado_exige_video")
+  @@check(expression: "((status)::text = ANY ((ARRAY['enviando'::character varying, 'processando'::character varying, 'publicado'::character varying, 'falhou'::character varying, 'removido'::character varying])::text[]))", map: "flows_status_check")
+  @@check(expression: "(tamanho_bytes > 0)", map: "flows_tamanho_bytes_check")
+  @@check(expression: "((visibilidade)::text = ANY ((ARRAY['publico'::character varying, 'seguidores'::character varying, 'privado'::character varying])::text[]))", map: "flows_visibilidade_check")
+  @@map("flows")
+}
+
+model FlowComentarios {
+  id              BigInt            @id(map: "flow_comentarios_pkey") @default(autoincrement())
+  flowId          BigInt            @map("flow_id")
+  usuarioId       BigInt            @map("usuario_id")
+  parentId        BigInt?           @map("parent_id")
+  conteudo        String
+  repliesCount    Int               @default(0) @map("replies_count")
+  createdAt       Timestamptz       @default(now()) @map("created_at")
+  updatedAt       Timestamptz       @default(now()) @map("updated_at")
+  deletedAt       Timestamptz?      @map("deleted_at")
+  flowMencoes     FlowMencoes[]
+  flow            Flows             @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_comentarios_flow_id_fkey", index: false)
+  parent          FlowComentarios?  @relation(name: "flow_comentarios_parent_id_fkey", fields: [parentId], references: [id], onDelete: Cascade, map: "flow_comentarios_parent_id_fkey", index: false)
+  flowComentarios FlowComentarios[] @relation(name: "flow_comentarios_parent_id_fkey")
+  usuario         Usuarios          @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "flow_comentarios_usuario_id_fkey")
+
+  @@index([flowId, createdAt], map: "idx_flow_comentarios_raiz", where: "(parent_id IS NULL)")
+  @@index([parentId, createdAt], map: "idx_flow_comentarios_respostas", where: "(parent_id IS NOT NULL)")
+  @@index([usuarioId], map: "idx_flow_comentarios_usuario")
+  @@check(expression: "(length(btrim(conteudo)) > 0)", map: "flow_comentarios_conteudo_check")
+  @@check(expression: "((parent_id IS NULL) OR (parent_id <> id))", map: "flow_comentarios_parent_diferente")
+  @@map("flow_comentarios")
+}
+
+model FlowCompartilhamentos {
+  id             BigInt      @id(map: "flow_compartilhamentos_pkey") @default(autoincrement())
+  flowId         BigInt      @map("flow_id")
+  usuarioId      BigInt      @map("usuario_id")
+  destinatarioId BigInt?     @map("destinatario_id")
+  canal          VarChar     @default("link")
+  createdAt      Timestamptz @default(now()) @map("created_at")
+  destinatario   Usuarios?   @relation(name: "flow_compartilhamentos_destinatario_id_fkey", fields: [destinatarioId], references: [id], onDelete: Cascade, map: "flow_compartilhamentos_destinatario_id_fkey", index: false)
+  flow           Flows       @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_compartilhamentos_flow_id_fkey")
+  usuario        Usuarios    @relation(name: "flow_compartilhamentos_usuario_id_fkey", fields: [usuarioId], references: [id], onDelete: Cascade, map: "flow_compartilhamentos_usuario_id_fkey", index: false)
+
+  @@index([destinatarioId, createdAt], map: "idx_flow_compartilhamentos_destinatario", where: "(destinatario_id IS NOT NULL)")
+  @@index([flowId], map: "idx_flow_compartilhamentos_flow")
+  @@check(expression: "((canal)::text = ANY ((ARRAY['interno'::character varying, 'link'::character varying, 'externo'::character varying])::text[]))", map: "flow_compartilhamentos_canal_check")
+  @@check(expression: "(((canal)::text <> 'interno'::text) OR (destinatario_id IS NOT NULL))", map: "flow_compartilhamentos_interno_exige_destinatario")
+  @@map("flow_compartilhamentos")
+}
+
+model FlowCurtidas {
+  id        BigInt      @id(map: "flow_curtidas_pkey") @default(autoincrement())
+  flowId    BigInt      @map("flow_id")
+  usuarioId BigInt      @map("usuario_id")
+  createdAt Timestamptz @default(now()) @map("created_at")
+  flow      Flows       @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_curtidas_flow_id_fkey", index: false)
+  usuario   Usuarios    @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "flow_curtidas_usuario_id_fkey", index: false)
+
+  @@unique([flowId, usuarioId], map: "flow_curtidas_flow_id_usuario_id_key")
+  @@index([usuarioId, createdAt], map: "idx_flow_curtidas_usuario")
+  @@map("flow_curtidas")
+}
+
+model FlowDenuncias {
+  id            BigInt         @id(map: "flow_denuncias_pkey") @default(autoincrement())
+  flowId        BigInt         @map("flow_id")
+  denuncianteId BigInt         @map("denunciante_id")
+  motivo        VarChar
+  detalhes      VarChar(1000)?
+  status        VarChar        @default("pendente")
+  revisadoPor   BigInt?        @map("revisado_por")
+  revisadoEm    Timestamptz?   @map("revisado_em")
+  createdAt     Timestamptz    @default(now()) @map("created_at")
+  denunciante   Usuarios       @relation(name: "flow_denuncias_denunciante_id_fkey", fields: [denuncianteId], references: [id], onDelete: Cascade, map: "flow_denuncias_denunciante_id_fkey", index: false)
+  flow          Flows          @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_denuncias_flow_id_fkey", index: false)
+  usuarios      Usuarios?      @relation(name: "flow_denuncias_revisado_por_fkey", fields: [revisadoPor], references: [id], onDelete: SetNull, map: "flow_denuncias_revisado_por_fkey", index: false)
+
+  @@unique([flowId, denuncianteId], map: "flow_denuncias_flow_id_denunciante_id_key")
+  @@index([createdAt], map: "idx_flow_denuncias_fila", where: "((status)::text = ANY ((ARRAY['pendente'::character varying, 'em_analise'::character varying])::text[]))")
+  @@check(expression: "((motivo)::text = ANY ((ARRAY['spam'::character varying, 'nudez'::character varying, 'violencia'::character varying, 'odio'::character varying, 'assedio'::character varying, 'desinformacao'::character varying, 'direitos_autorais'::character varying, 'outro'::character varying])::text[]))", map: "flow_denuncias_motivo_check")
+  @@check(expression: "((status)::text = ANY ((ARRAY['pendente'::character varying, 'em_analise'::character varying, 'aceita'::character varying, 'rejeitada'::character varying])::text[]))", map: "flow_denuncias_status_check")
+  @@map("flow_denuncias")
+}
+
+model FlowMencoes {
+  id           BigInt           @id(map: "flow_mencoes_pkey") @default(autoincrement())
+  flowId       BigInt           @map("flow_id")
+  comentarioId BigInt?          @map("comentario_id")
+  usuarioId    BigInt           @map("usuario_id")
+  createdAt    Timestamptz      @default(now()) @map("created_at")
+  comentario   FlowComentarios? @relation(fields: [comentarioId], references: [id], onDelete: Cascade, map: "flow_mencoes_comentario_id_fkey", index: false)
+  flow         Flows            @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_mencoes_flow_id_fkey", index: false)
+  usuario      Usuarios         @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "flow_mencoes_usuario_id_fkey", index: false)
+
+  @@index([usuarioId, createdAt], map: "idx_flow_mencoes_usuario")
+  @@index([comentarioId, usuarioId], map: "uq_flow_mencoes_comentario", where: "(comentario_id IS NOT NULL)", unique: true)
+  @@index([flowId, usuarioId], map: "uq_flow_mencoes_descricao", where: "(comentario_id IS NULL)", unique: true)
+  @@map("flow_mencoes")
+}
+
+model FlowSalvos {
+  id        BigInt      @id(map: "flow_salvos_pkey") @default(autoincrement())
+  flowId    BigInt      @map("flow_id")
+  usuarioId BigInt      @map("usuario_id")
+  createdAt Timestamptz @default(now()) @map("created_at")
+  flow      Flows       @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_salvos_flow_id_fkey", index: false)
+  usuario   Usuarios    @relation(fields: [usuarioId], references: [id], onDelete: Cascade, map: "flow_salvos_usuario_id_fkey", index: false)
+
+  @@unique([flowId, usuarioId], map: "flow_salvos_flow_id_usuario_id_key")
+  @@index([usuarioId, createdAt], map: "idx_flow_salvos_usuario")
+  @@map("flow_salvos")
+}
+
+model FlowVisualizacoes {
+  id                 BigInt        @id(map: "flow_visualizacoes_pkey") @default(autoincrement())
+  flowId             BigInt        @map("flow_id")
+  usuarioId          BigInt?       @map("usuario_id")
+  segundosAssistidos Numeric(6, 2) @default(0) @map("segundos_assistidos")
+  completou          Boolean       @default(false)
+  createdAt          Timestamptz   @default(now()) @map("created_at")
+  flow               Flows         @relation(fields: [flowId], references: [id], onDelete: Cascade, map: "flow_visualizacoes_flow_id_fkey", index: false)
+  usuario            Usuarios?     @relation(fields: [usuarioId], references: [id], onDelete: SetNull, map: "flow_visualizacoes_usuario_id_fkey", index: false)
+
+  @@index([flowId, createdAt], map: "idx_flow_visualizacoes_flow")
+  @@index([usuarioId, createdAt], map: "idx_flow_visualizacoes_usuario", where: "(usuario_id IS NOT NULL)")
+  @@check(expression: "(segundos_assistidos >= (0)::numeric)", map: "flow_visualizacoes_segundos_assistidos_check")
+  @@map("flow_visualizacoes")
+}
+
 model Mensagens {
-  id          Int        @id(map: "mensagens_pkey") @default(autoincrement())
-  conversaId  Int        @map("conversa_id")
-  remetenteId Int        @map("remetente_id")
+  id          BigInt     @id(map: "mensagens_pkey") @default(autoincrement())
+  conversaId  BigInt     @map("conversa_id")
+  remetenteId BigInt     @map("remetente_id")
   conteudo    String?
   lida        Boolean?   @default(false)
   createdAt   Timestamp? @default(now()) @map("created_at")
