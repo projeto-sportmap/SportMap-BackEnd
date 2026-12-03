@@ -19,6 +19,7 @@ const baseBody = z.object({
   email: z.string().trim().toLowerCase().max(255, 'O e-mail deve ter no máximo 255 caracteres.').pipe(z.email('Formato de e-mail inválido.')),
   senha: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.').max(72, 'A senha deve ter no máximo 72 caracteres.'),
   fotoPerfilUrl: textoOpcional(500),
+  fotoCapaUrl: textoOpcional(500),
   cidade: textoOpcional(100),
   bio: textoOpcional(1000),
   latitude: z.number('Latitude deve ser um número.').min(-90, 'Latitude mínima: -90.').max(90, 'Latitude máxima: 90.').nullish(),

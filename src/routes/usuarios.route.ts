@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import * as UsuariosController from '../controllers/usuarios.controller.js';
 import { validate } from '../middlewares/validate.middlewares.js';
-import { uploadFoto, uploadImagemPerfil } from '../middlewares/upload.js';
 import rateLimit from 'express-rate-limit';
 import * as RecuperacaoSenhaController from '../controllers/recuperacao_senha.controller.js';
 
@@ -488,24 +487,6 @@ router.patch(
  *       404:
  *         description: Usuário não encontrado
  */
-router.patch(
-  '/usuarios/:id/foto',
-  authMiddleware,
-  validate(usuarioIdSchema),
-  requireSelf,
-  uploadImagemPerfil,
-  UsuariosController.updateFoto,
-);
-
-router.patch(
-  '/usuarios/:id/capa',
-  authMiddleware,
-  validate(usuarioIdSchema),
-  requireSelf,
-  uploadImagemPerfil,
-  UsuariosController.updateCapa,
-);
-
 router.get('/usuarios/:id/imagem/:tipo', validate(usuarioIdSchema), UsuariosController.getImagemPerfil);
 
 /**

@@ -26,6 +26,7 @@ const conteudo = z
   .trim()
   .max(5000, 'O conteúdo deve ter no máximo 5000 caracteres.')
   .transform((v) => (v === '' ? null : v));
+const imagemUrl = z.string().trim().max(500).url('URL da imagem inválida.').nullish();
 
 const latitude = z.number('Latitude deve ser um número.').min(-90, 'Latitude mínima: -90.').max(90, 'Latitude máxima: 90.');
 const longitude = z.number('Longitude deve ser um número.').min(-180, 'Longitude mínima: -180.').max(180, 'Longitude máxima: 180.');
@@ -41,6 +42,7 @@ export const createPublicacaoSchema = z.object({
       esporteId: esporteIdBody.nullish(),
       comunidadeId: comunidadeIdBody.nullish(), // <- novo
       conteudo: conteudo.nullish(),
+      imagemUrl,
       latitude: latitude.nullish(),
       longitude: longitude.nullish(),
     })
@@ -52,6 +54,7 @@ export const updatePublicacaoSchema = z.object({
     .object({
       esporteId: esporteIdBody.nullish(),
       conteudo: conteudo.nullish(),
+      imagemUrl,
       latitude: latitude.nullish(),
       longitude: longitude.nullish(),
     })

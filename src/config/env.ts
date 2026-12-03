@@ -14,6 +14,14 @@ const schema = z.object({
   API_ORIGIN: origin.default('http://localhost:3000'),
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Use uma URL PostgreSQL.').pipe(z.url()),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET precisa ter pelo menos 32 caracteres.'),
+  SUPABASE_URL: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.url().optional(),
+  ),
+  SUPABASE_SERVICE_ROLE_KEY: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().min(1).optional(),
+  ),
 });
 
 const result = schema.safeParse(process.env);

@@ -2349,6 +2349,13 @@
                   "kind": "scalar"
                 }
               },
+              "fotoCapaUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "fotoPerfilData": {
                 "nullable": true,
                 "type": {
@@ -2716,6 +2723,9 @@
                 },
                 "fotoCapaData": {
                   "column": "foto_capa_data"
+                },
+                "fotoCapaUrl": {
+                  "column": "foto_capa_url"
                 },
                 "fotoPerfilData": {
                   "column": "foto_perfil_data"
@@ -4879,6 +4889,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "foto_capa_url": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "foto_perfil_data": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -5036,7 +5051,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cd9568cc2cfb2263ba2de4bc537a41b781c6b93c73d74d093f8b263aef74df26"
+    "storageHash": "58bf2c47e593ecd953bb5a732f403b96e43f69b9adad1de537f90dd8a395d308"
   },
   "capabilities": {
     "postgres": {

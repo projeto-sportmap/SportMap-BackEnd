@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.usuarios.foto_capa_url",
+    "label": "Add column \"foto_capa_url\" to \"usuarios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "foto_capa_url",
+        "table": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"foto_capa_url\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "usuarios",
+          "foto_capa_url"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"foto_capa_url\"",
+        "sql": "ALTER TABLE \"public\".\"usuarios\" ADD COLUMN \"foto_capa_url\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"foto_capa_url\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "usuarios",
+          "foto_capa_url"
+        ]
+      }
+    ]
+  }
+]

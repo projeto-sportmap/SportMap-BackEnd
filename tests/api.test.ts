@@ -445,6 +445,18 @@ describe('Publicação autenticada', () => {
     await request(app).post('/publicacoes').set('Authorization', 'Bearer ' + tokenValido()).send({ conteudo: 'Treino', latitude: 10 }).expect(400);
     expect(mocks.dbPublicacaoCreate).not.toHaveBeenCalled();
   });
+
+  it('rejeita imagem de publicação fora do Storage autorizado', async () => {
+    await request(app)
+      .post('/publicacoes')
+      .set('Authorization', 'Bearer ' + tokenValido())
+      .send({
+        conteudo: 'Treino',
+        imagemUrl: 'https://example.com/image.webp',
+      })
+      .expect(400);
+    expect(mocks.dbPublicacaoCreate).not.toHaveBeenCalled();
+  });
 });
 
 describe('Curtidas autenticadas', () => {
@@ -574,10 +586,16 @@ describe('Comentários em publicações', () => {
       .set('Origin', env.API_ORIGIN)
       .send({ conteudo: 'Meu treino' }).expect(201);
 
-    const outroUsuario = { ...usuario, id: 2n, email: 'outro@example.com' };
+    const outroUsuario = {
+      ...usuario,
+      id: 2n,
+      email: 'outro@example.com',
+      fotoPerfilUrl: 'https://sportmap-test.supabase.co/storage/v1/object/public/avatars/2/avatar.webp',
+    };
     const token = jwt.sign({ id: '2' }, env.JWT_SECRET, {
       algorithm: 'HS256', expiresIn: '15m', issuer: 'sportmap-api', audience: 'sportmap',
     });
+
     mocks.login.mockResolvedValue({ token, usuario: { id: '2' } });
     mocks.dbUsuarioFirst.mockResolvedValue(outroUsuario);
     mocks.dbPublicacaoFirst.mockResolvedValue({ ...publicacao.body, id: 1n, usuarioId: 1n });
@@ -590,7 +608,14 @@ describe('Comentários em publicações', () => {
       .set('Origin', env.API_ORIGIN)
       .send({ conteudo: '  Bom treino!  ' }).expect(201);
 
-    expect(comentario.body).toMatchObject({ publicacaoId: '1', usuarioId: '2', conteudo: 'Bom treino!' });
+    expect(comentario.body).toMatchObject({
+      publicacaoId: '1',
+      usuarioId: '2',
+      conteudo: 'Bom treino!',
+      autorNome: 'Pessoa Teste',
+      autorUsuario: 'pessoa.teste',
+      autorFoto: outroUsuario.fotoPerfilUrl,
+    });
     expect(mocks.dbComentarioCreate).toHaveBeenCalledWith({
       publicacaoId: 1n, usuarioId: 2n, conteudo: 'Bom treino!',
     });
@@ -607,5 +632,22 @@ describe('Comentários em publicações', () => {
       .set('Authorization', 'Bearer ' + tokenValido())
       .send({ conteudo: 'Bom treino!' }).expect(404);
     expect(mocks.dbComentarioCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('Uploads autenticados', () => {
+  it('exige login para solicitar uma autorização de upload', async () => {
+    await request(app)
+      .post('/uploads/presign')
+      .send({ tipo: 'post', contentType: 'image/webp' })
+      .expect(401);
+  });
+
+  it('rejeita tipos de arquivo não permitidos', async () => {
+    await request(app)
+      .post('/uploads/presign')
+      .set('Authorization', 'Bearer ' + tokenValido())
+      .send({ tipo: 'post', contentType: 'application/pdf' })
+      .expect(400);
   });
 });
