@@ -179,6 +179,7 @@ model Comunidades {
   nome                    VarChar
   bio                     VarChar(255)?
   fotoUrl                 String?                   @map("foto_url")
+  fotoCapaUrl             String?                   @map("foto_capa_url")
   createdAt               Timestamptz               @default(now()) @map("created_at")
   updatedAt               Timestamptz               @default(now()) @map("updated_at")
   comunidadeParticipantes ComunidadeParticipantes[]

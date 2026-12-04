@@ -1049,6 +1049,13 @@
                   "kind": "scalar"
                 }
               },
+              "fotoCapaUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "fotoUrl": {
                 "nullable": true,
                 "type": {
@@ -1170,6 +1177,9 @@
                 },
                 "esporteId": {
                   "column": "esporte_id"
+                },
+                "fotoCapaUrl": {
+                  "column": "foto_capa_url"
                 },
                 "fotoUrl": {
                   "column": "foto_url"
@@ -1806,7 +1816,7 @@
               "repliesCount": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int8@1",
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -5211,6 +5221,11 @@
                   "nativeType": "int4",
                   "nullable": true
                 },
+                "foto_capa_url": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "foto_url": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -7768,7 +7783,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6a04237a755c51f39ef9a30749b98d34844b11a6ea653d69e852de3363ed5535"
+    "storageHash": "8358c0a7f37efc78c6a26e9c8241b1f20abfad90413bf00c10dd9f11642a4b63"
   },
   "capabilities": {
     "postgres": {

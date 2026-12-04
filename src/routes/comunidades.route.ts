@@ -105,7 +105,7 @@ router.get('/comunidades/:id', validate(comunidadeIdSchema), ComunidadesControll
  * @swagger
  * /comunidades/{id}:
  *   put:
- *     summary: Atualizar comunidade (apenas o criador)
+ *     summary: Atualizar comunidade (criador; administradores podem alterar fotos)
  *     tags: [Comunidades]
  *     parameters:
  *       - in: path
@@ -124,7 +124,7 @@ router.get('/comunidades/:id', validate(comunidadeIdSchema), ComunidadesControll
  *       200:
  *         description: Comunidade atualizada
  *       403:
- *         description: Apenas o criador pode alterar
+ *         description: Apenas o criador pode alterar os dados gerais; administradores podem atualizar as imagens
  *       404:
  *         description: Comunidade não encontrada
  */
@@ -176,6 +176,31 @@ router.get(
   '/comunidades/:id/publicacoes',
   validate(comunidadeIdSchema),
   ComunidadesController.getPublicacoesDaComunidade,
+);
+
+/**
+ * @swagger
+ * /comunidades/{id}/membros:
+ *   get:
+ *     summary: Listar membros e administradores da comunidade
+ *     tags: [Comunidades]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *     responses:
+ *       200:
+ *         description: Lista de membros retornada sem dados privados
+ *       404:
+ *         description: Comunidade não encontrada
+ */
+router.get(
+  '/comunidades/:id/membros',
+  validate(comunidadeIdSchema),
+  ComunidadesController.getMembrosComunidade,
 );
 
 /**

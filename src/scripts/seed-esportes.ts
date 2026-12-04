@@ -1,6 +1,19 @@
 import { db } from '../prisma/db.js';
 
-const ESPORTES_DO_MAPA = ['Corrida', 'Musculação', 'Futebol', 'Bike', 'Outros'];
+const ESPORTES_DO_MAPA = [
+  'Corrida',
+  'Musculação',
+  'Futebol',
+  'Futsal',
+  'Basquete',
+  'Vôlei',
+  'Skate',
+  'Bike',
+  'Bocha',
+  'Tênis',
+  'Padel',
+  'Outros',
+];
 
 function normalizarNome(nome: string) {
   return nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();

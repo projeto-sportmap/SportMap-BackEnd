@@ -2,11 +2,13 @@ import { Router } from 'express';
 import { db } from '../prisma/db.js';
 // AJUSTA o nome do arquivo para o service de publicações que você me mandou
 import { getAllPublicacoes, toPublicPublicacao } from '../services/publicacoes.service.js';
+import { deleteExpiredAtividades } from '../services/atividades.service.js';
 
 const router = Router();
 
 router.get('/feed', async (_req, res, next) => {
   try {
+    await deleteExpiredAtividades();
     const [publicacoes, eventos, esportes] = await Promise.all([
       getAllPublicacoes(),
       db.orm.public.Eventos.all(),
@@ -52,6 +54,7 @@ router.get('/feed', async (_req, res, next) => {
 
 router.get('/eventos', async (_req, res, next) => {
   try {
+    await deleteExpiredAtividades();
     const [eventos, esportes] = await Promise.all([
       db.orm.public.Eventos.all(),
       db.orm.public.Esportes.all(),

@@ -35,12 +35,26 @@ export interface FiltrosAtividades {
 }
 
 type AtividadesRow = Awaited<ReturnType<typeof db.orm.public.Eventos.create>>;
+type AtividadeAutor = {
+  nome: string;
+  sobrenome: string;
+  fotoPerfilUrl: string | null;
+};
+type AtividadesComUsuarioRow = AtividadesRow & { usuario: AtividadeAutor | null };
 
 const toInstant = (date: Date) => Temporal.Instant.fromEpochMilliseconds(date.getTime());
 
-export const toPublicAtividades = (atividades: AtividadesRow) => ({
+export const toPublicAtividades = (
+  atividades: AtividadesRow & { usuario?: AtividadeAutor | null }
+) => ({
   id: atividades.id.toString(),
   usuarioId: atividades.usuarioId.toString(),
+  usuario: atividades.usuario
+    ? {
+        nome: [atividades.usuario.nome, atividades.usuario.sobrenome].filter(Boolean).join(' '),
+        fotoPerfilUrl: atividades.usuario.fotoPerfilUrl
+      }
+    : undefined,
   esporteId: atividades.esporteId,
   descricao: atividades.descricao,
   latitude: String(atividades.latitude),
@@ -49,6 +63,12 @@ export const toPublicAtividades = (atividades: AtividadesRow) => ({
   createdAt: atividades.createdAt,
   expiraEm: atividades.expiraEm
 });
+
+export async function deleteExpiredAtividades() {
+  await db.orm.public.Eventos
+    .where((atividade) => atividade.expiraEm.lte(toInstant(new Date())))
+    .delete();
+}
 
 export async function createAtividades(data: CreateAtividadesInput) {
   if (data.expiraEm.getTime() <= Date.now()) {
@@ -74,6 +94,8 @@ export async function createAtividades(data: CreateAtividadesInput) {
 }
 
 export async function getAllAtividades(filtros: FiltrosAtividades = {}) {
+  await deleteExpiredAtividades();
+
   const take = Math.min(Math.max(filtros.limit ?? 20, 1), 100);
   const skip = Math.max(filtros.offset ?? 0, 0);
 
@@ -82,10 +104,13 @@ export async function getAllAtividades(filtros: FiltrosAtividades = {}) {
   };
   if (filtros.esporteId !== undefined) where.esporteId = filtros.esporteId;
 
-  const resultado: AtividadesRow[] = [];
+  const resultado: AtividadesComUsuarioRow[] = [];
   let indice = 0;
+  const atividades = db.orm.public.Eventos
+    .include('usuario', (usuario) => usuario.select('nome', 'sobrenome', 'fotoPerfilUrl'))
+    .where(where as never);
 
-  for await (const atividade of db.orm.public.Eventos.where(where as never).all()) {
+  for await (const atividade of atividades.all()) {
     if (indice >= skip + take) break;
     if (indice >= skip) resultado.push(atividade);
     indice++;
