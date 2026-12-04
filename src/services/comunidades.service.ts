@@ -5,6 +5,7 @@ export interface CreateComunidadeInput {
   nome: string;
   bio?: string | null;
   fotoUrl?: string | null;
+  fotoCapaUrl?: string | null;
   esporteId?: number | null;
   esporteNome?: string | null; // o front envia o nome do esporte
 }
@@ -23,6 +24,7 @@ export const toPublicComunidade = (c: ComunidadeRow) => ({
   nome: c.nome,
   bio: c.bio,
   fotoUrl: c.fotoUrl,
+  fotoCapaUrl: c.fotoCapaUrl,
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
 });
@@ -33,7 +35,8 @@ async function resolverEsporteId(esporteId?: number | null, esporteNome?: string
   if (!esporteNome) return null;
 
   const esporte = await db.orm.public.Esportes.first({ nome: esporteNome });
-  return esporte?.id ?? null;
+  if (!esporte) throw new HttpError(400, `Esporte "${esporteNome}" não encontrado.`);
+  return esporte.id;
 }
 
 async function garantirNomeUnico(criadorId: number, nome: string, idAtual?: number) {
@@ -97,12 +100,53 @@ export async function getPublicacoesDaComunidade(id: number) {
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
 }
 
+export async function getMembrosComunidade(id: number) {
+  await getComunidadeById(id);
+
+  const participantes = await db.orm.public.ComunidadeParticipantes
+    .where({ comunidadeId: toBigInt(id) })
+    .include('usuario', (usuario) =>
+      usuario.select('id', 'nome', 'sobrenome', 'username', 'fotoPerfilUrl'),
+    )
+    .orderBy((participante) => participante.createdAt.asc())
+    .all();
+
+  return participantes.map((participante) => {
+    const usuario = participante.usuario;
+    if (!usuario) {
+      throw new HttpError(500, 'Não foi possível carregar os dados de um membro da comunidade.');
+    }
+
+    return {
+      id: String(usuario.id),
+      nome: `${usuario.nome} ${usuario.sobrenome}`.trim(),
+      username: usuario.username,
+      fotoPerfilUrl: usuario.fotoPerfilUrl,
+      papel: participante.papel,
+    };
+  });
+}
+
 /** Garante que a comunidade existe e que o usuário é o criador. */
 async function assertCriador(id: number, usuarioId: number) {
   const comunidade = await getComunidadeById(id);
 
   if (String(comunidade.criadorId) !== String(usuarioId)) {
     throw new HttpError(403, 'Apenas o criador pode alterar esta comunidade.');
+  }
+
+  return comunidade;
+}
+
+async function assertAdmin(id: number, usuarioId: number) {
+  const comunidade = await getComunidadeById(id);
+  const participacao = await db.orm.public.ComunidadeParticipantes.first({
+    comunidadeId: toBigInt(id),
+    usuarioId: toBigInt(usuarioId),
+  });
+
+  if (participacao?.papel !== 'admin') {
+    throw new HttpError(403, 'Apenas administradores podem alterar esta comunidade.');
   }
 
   return comunidade;
@@ -136,7 +180,15 @@ export async function createComunidade(criadorId: number, data: CreateComunidade
 }
 
 export async function updateComunidade(id: number, usuarioId: number, data: UpdateComunidadeInput) {
-  await assertCriador(id, usuarioId);
+  const campos = Object.keys(data);
+  const atualizacaoSomenteDeImagens =
+    campos.length > 0 && campos.every((campo) => campo === 'fotoUrl' || campo === 'fotoCapaUrl');
+
+  if (atualizacaoSomenteDeImagens) {
+    await assertAdmin(id, usuarioId);
+  } else {
+    await assertCriador(id, usuarioId);
+  }
 
   if (data.nome !== undefined) {
     await garantirNomeUnico(usuarioId, data.nome, id);
@@ -146,14 +198,10 @@ export async function updateComunidade(id: number, usuarioId: number, data: Upda
   if (data.nome !== undefined) changes.nome = data.nome as ComunidadeRow['nome'];
   if (data.bio !== undefined) changes.bio = data.bio as ComunidadeRow['bio'];
   if (data.fotoUrl !== undefined) changes.fotoUrl = data.fotoUrl as ComunidadeRow['fotoUrl'];
+  if (data.fotoCapaUrl !== undefined) changes.fotoCapaUrl = data.fotoCapaUrl as ComunidadeRow['fotoCapaUrl'];
 
   if (data.esporteId !== undefined || data.esporteNome !== undefined) {
     const esporteId = await resolverEsporteId(data.esporteId, data.esporteNome);
-
-    // Esporte informado mas inexistente: avisa em vez de apagar o atual
-    if (esporteId === null && data.esporteNome) {
-      throw new HttpError(400, `Esporte "${data.esporteNome}" não encontrado.`);
-    }
 
     if (esporteId !== null) {
       changes.esporteId = esporteId as ComunidadeRow['esporteId'];

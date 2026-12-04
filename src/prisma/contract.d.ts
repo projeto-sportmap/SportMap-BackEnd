@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'6a04237a755c51f39ef9a30749b98d34844b11a6ea653d69e852de3363ed5535'>;
+  StorageHashBase<'8358c0a7f37efc78c6a26e9c8241b1f20abfad90413bf00c10dd9f11642a4b63'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -313,6 +313,7 @@ export type FieldOutputTypes = {
       readonly nome: CodecTypes['sql/varchar@1']['output'];
       readonly bio: Varchar<255> | null;
       readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
@@ -487,7 +488,6 @@ export type FieldOutputTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly senhaHash: CodecTypes['pg/text@1']['output'];
       readonly fotoPerfilUrl: CodecTypes['pg/text@1']['output'] | null;
-      readonly fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly cidade: CodecTypes['pg/text@1']['output'] | null;
       readonly latitude: Numeric<9, 6> | null;
       readonly longitude: Numeric<9, 6> | null;
@@ -576,6 +576,7 @@ export type FieldInputTypes = {
       readonly nome: CodecTypes['sql/varchar@1']['input'];
       readonly bio: CodecTypes['sql/varchar@1']['input'] | null;
       readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly fotoCapaUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
@@ -750,7 +751,6 @@ export type FieldInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly senhaHash: CodecTypes['pg/text@1']['input'];
       readonly fotoPerfilUrl: CodecTypes['pg/text@1']['input'] | null;
-      readonly fotoCapaUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly cidade: CodecTypes['pg/text@1']['input'] | null;
       readonly latitude: CodecTypes['pg/numeric@1']['input'] | null;
       readonly longitude: CodecTypes['pg/numeric@1']['input'] | null;
@@ -837,6 +837,7 @@ export type StorageColumnTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly criador_id: CodecTypes['pg/int8@1']['output'];
       readonly esporte_id: CodecTypes['pg/int4@1']['output'] | null;
+      readonly foto_capa_url: CodecTypes['pg/text@1']['output'] | null;
       readonly foto_url: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int8@1']['output'];
       readonly nome: CodecTypes['sql/varchar@1']['output'];
@@ -1099,6 +1100,7 @@ export type StorageColumnInputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly criador_id: CodecTypes['pg/int8@1']['input'];
       readonly esporte_id: CodecTypes['pg/int4@1']['input'] | null;
+      readonly foto_capa_url: CodecTypes['pg/text@1']['input'] | null;
       readonly foto_url: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int8@1']['input'];
       readonly nome: CodecTypes['sql/varchar@1']['input'];
@@ -1325,7 +1327,6 @@ export namespace Models {
     email: CodecTypes['pg/text@1']['output'];
     senhaHash: CodecTypes['pg/text@1']['output'];
     fotoPerfilUrl: CodecTypes['pg/text@1']['output'] | null;
-    fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
     cidade: CodecTypes['pg/text@1']['output'] | null;
     latitude: Numeric<9, 6> | null;
     longitude: Numeric<9, 6> | null;
@@ -1463,6 +1464,7 @@ export namespace Models {
     nome: CodecTypes['sql/varchar@1']['output'];
     bio: Varchar<255> | null;
     fotoUrl: CodecTypes['pg/text@1']['output'] | null;
+    fotoCapaUrl: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     comunidadeParticipantes: public_ComunidadeParticipantes[];
@@ -2506,6 +2508,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly foto_capa_url: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly created_at: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -3052,11 +3059,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly comunidade_id: {
-                  readonly nativeType: 'int8';
-                  readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
                 };
               };
               primaryKey: {
@@ -5124,6 +5126,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly fotoCapaUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -5208,6 +5214,7 @@ type ContractBase = Omit<
                 readonly nome: { readonly column: 'nome' };
                 readonly bio: { readonly column: 'bio' };
                 readonly fotoUrl: { readonly column: 'foto_url' };
+                readonly fotoCapaUrl: { readonly column: 'foto_capa_url' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
@@ -6915,10 +6922,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly fotoCapaUrl: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly cidade: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -7289,7 +7292,6 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly senhaHash: { readonly column: 'senha_hash' };
                 readonly fotoPerfilUrl: { readonly column: 'foto_perfil_url' };
-                readonly fotoCapaUrl: { readonly column: 'foto_capa_url' };
                 readonly cidade: { readonly column: 'cidade' };
                 readonly latitude: { readonly column: 'latitude' };
                 readonly longitude: { readonly column: 'longitude' };

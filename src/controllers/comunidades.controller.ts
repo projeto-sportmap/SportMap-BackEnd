@@ -1,6 +1,12 @@
 import type { Request, Response } from 'express';
 import * as ComunidadesService from '../services/comunidades.service.js';
 import { HttpError } from '../lib/http-error.js';
+import { logger } from '../config/logger.js';
+import {
+  BUCKET_AVATARS,
+  removePublicImageIfOwned,
+  validatePublicImageUrl,
+} from '../services/supabaseStorage.service.js';
 
 const readId = (req: Request) => {
   const value = String(req.params.id);
@@ -14,9 +20,12 @@ const readId = (req: Request) => {
 };
 
 export const createComunidade = async (req: Request, res: Response) => {
-  const comunidade = await ComunidadesService.createComunidade(Number(res.locals.userId), req.body);
+  const usuarioId = Number(res.locals.userId);
+  const comunidade = await ComunidadesService.createComunidade(usuarioId, req.body);
 
-  res.status(201).json(ComunidadesService.toPublicComunidade(comunidade));
+  res.status(201).json(
+    await ComunidadesService.getComunidadeDetalhe(Number(comunidade.id), usuarioId),
+  );
 };
 
 export const getAllComunidades = async (_req: Request, res: Response) => {
@@ -40,14 +49,32 @@ export const getPublicacoesDaComunidade = async (req: Request, res: Response) =>
   res.json(publicacoes);
 };
 
-export const updateComunidade = async (req: Request, res: Response) => {
-  const comunidade = await ComunidadesService.updateComunidade(
-    readId(req),
-    Number(res.locals.userId),
-    req.body,
-  );
+export const getMembrosComunidade = async (req: Request, res: Response) => {
+  const membros = await ComunidadesService.getMembrosComunidade(readId(req));
+  res.json(membros);
+};
 
-  res.json(ComunidadesService.toPublicComunidade(comunidade));
+export const updateComunidade = async (req: Request, res: Response) => {
+  const id = readId(req);
+  const usuarioId = String(res.locals.userId);
+  const anterior = await ComunidadesService.getComunidadeById(id);
+  const { fotoUrl, fotoCapaUrl } = req.body as {
+    fotoUrl?: string | null;
+    fotoCapaUrl?: string | null;
+  };
+  if (fotoUrl != null) validatePublicImageUrl(fotoUrl, BUCKET_AVATARS, usuarioId);
+  if (fotoCapaUrl != null) validatePublicImageUrl(fotoCapaUrl, BUCKET_AVATARS, usuarioId);
+
+  await ComunidadesService.updateComunidade(id, Number(usuarioId), req.body);
+
+  if (fotoUrl !== undefined && fotoUrl !== anterior.fotoUrl) {
+    await limparImagemComunidade(anterior.fotoUrl, usuarioId, 'Falha ao remover foto anterior da comunidade.');
+  }
+  if (fotoCapaUrl !== undefined && fotoCapaUrl !== anterior.fotoCapaUrl) {
+    await limparImagemComunidade(anterior.fotoCapaUrl, usuarioId, 'Falha ao remover capa anterior da comunidade.');
+  }
+
+  res.json(await ComunidadesService.getComunidadeDetalhe(id, Number(usuarioId)));
 };
 
 export const deleteComunidade = async (req: Request, res: Response) => {
@@ -67,3 +94,17 @@ export const sairComunidade = async (req: Request, res: Response) => {
 
   res.status(204).send();
 };
+
+async function limparImagemComunidade(
+  url: string | null,
+  usuarioId: string,
+  mensagem: string,
+) {
+  try {
+    await removePublicImageIfOwned(BUCKET_AVATARS, url, usuarioId);
+  } catch (error) {
+    logger.error(mensagem, {
+      message: error instanceof Error ? error.message : 'Erro desconhecido.',
+    });
+  }
+}
